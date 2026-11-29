@@ -13,7 +13,6 @@ import math
 import os
 import re
 import sys
-import time
 import warnings
 from pathlib import Path
 from typing import Any, Iterable
@@ -7409,7 +7408,6 @@ def run_analysis_pipeline(
     distribution_only_mode: bool = False,
 ) -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any], bytes, list[str], list[dict[str, Any]]]:
     """Doğrulanmış çekirdeği çalıştır ve maskesiz Excel'i bellekte oluştur."""
-    pipeline_started_at = time.perf_counter()
     if not root_folder and invoice_file:
         if status_callback:
             status_callback("Yaln\u0131zca Bizim Kesti\u011fimiz Faturalar verisi haz\u0131rlan\u0131yor.", 10)
@@ -7425,7 +7423,6 @@ def run_analysis_pipeline(
         base_buffer = io.BytesIO()
         base_workbook.save(base_buffer)
         base_workbook.close()
-        invoice_started_at = time.perf_counter()
         output_bytes, invoice_sources, invoice_file_errors, invoice_file_count = append_selected_invoice_file(
             base_buffer.getvalue(),
             invoice_file,
@@ -7433,14 +7430,12 @@ def run_analysis_pipeline(
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
         )
-        invoice_report_seconds = time.perf_counter() - invoice_started_at
         if invoice_file_count != 1 or not invoice_sources:
             if not invoice_file_errors:
                 invoice_file_errors.append(
                     "Se\u00e7ilen fatura dosyas\u0131ndan Bizim Kesti\u011fimiz 2 sayfas\u0131 olu\u015fturulamad\u0131."
                 )
 
-        preview_started_at = time.perf_counter()
         preview_records: list[dict[str, Any]] = []
         if invoice_sources and not invoice_file_errors:
             preview_workbook = load_workbook(io.BytesIO(output_bytes), read_only=True, data_only=True)
@@ -7469,7 +7464,6 @@ def run_analysis_pipeline(
             finally:
                 preview_workbook.close()
         preview_df = pd.DataFrame(preview_records)
-        preview_seconds = time.perf_counter() - preview_started_at
         stats = {
             "expected_region_count": 0,
             "read_region_count": 0,
@@ -7488,10 +7482,6 @@ def run_analysis_pipeline(
                 ),
                 {},
             ),
-            "performance_timings": {
-                "invoice_import_and_report_seconds": round(invoice_report_seconds, 3),
-                "preview_dataframe_seconds": round(preview_seconds, 3),
-            },
         }
         region_source_rows = sum(
             int(source.get("region_invoice_source_row_count", 0))
@@ -7516,15 +7506,6 @@ def run_analysis_pipeline(
             )
         if invoice_file_errors:
             logs.extend(f"{OUR_INVOICES_LABEL}: {error}" for error in invoice_file_errors)
-        stats["performance_timings"]["total_seconds"] = round(
-            time.perf_counter() - pipeline_started_at, 3
-        )
-        logs.append(
-            "Süre ölçümü | "
-            f"Fatura okuma/rapor: {invoice_report_seconds:.2f} sn; "
-            f"önizleme tablosu: {preview_seconds:.2f} sn; "
-            f"toplam analiz: {stats['performance_timings']['total_seconds']:.2f} sn."
-        )
         for source in invoice_sources:
             if source.get("reconciliation_consumption_sheet_name") or source.get("reconciliation_consumption_comparison_sheet_name"):
                 logs.append(
@@ -7564,39 +7545,30 @@ def run_analysis_pipeline(
                 return
             status_callback(message, min(70, max(0, int(round(percent * 0.7)))))
 
-        extraction_started_at = time.perf_counter()
         extracted_records, stats = process_all_regions(
             base_path=root_folder,
             mapping_file_path=mapping_path,
             status_callback=report_region_progress,
             return_stats=True,
         )
-        extraction_seconds = time.perf_counter() - extraction_started_at
         if status_callback:
             status_callback("ETSO kayıtları ve dağıtım şirketi alanları düzenleniyor.", 75)
-        normalization_started_at = time.perf_counter()
         normalized_records = normalize_extracted_regions(extracted_records)
-        normalization_seconds = time.perf_counter() - normalization_started_at
         # ENO zenginleştirme: EIC dönüşümü, Sayaç ID aktarımı ve boş Müşteri doldurma
         if status_callback:
             status_callback("Sayaç ve EIC bilgileri Kesin Liste ile eşleştiriliyor.", 79)
-        eno_started_at = time.perf_counter()
         eno_stats = enrich_from_eno_file(
             normalized_records,
             root_folder,
             eno_file_path=eno_file_path,
         )
-        eno_seconds = time.perf_counter() - eno_started_at
         if status_callback:
             status_callback("Dağıtım Excel'i ve özet sayfası hazırlanıyor.", 84)
-        workbook_started_at = time.perf_counter()
         output_buffer = io.BytesIO()
         save_to_excel(normalized_records, output_buffer)
         output_bytes = add_summary_worksheet(output_buffer.getvalue(), normalized_records)
-        workbook_seconds = time.perf_counter() - workbook_started_at
         if status_callback and invoice_file:
             status_callback("Fatura dosyası aktarılıyor; tarifeler ve ETSO karşılaştırmaları hazırlanıyor.", 89)
-        invoice_started_at = time.perf_counter()
         output_bytes, invoice_sources, invoice_file_errors, invoice_file_count = append_selected_invoice_file(
             output_bytes,
             invoice_file,
@@ -7604,7 +7576,6 @@ def run_analysis_pipeline(
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
         )
-        invoice_report_seconds = time.perf_counter() - invoice_started_at
         if invoice_file and (invoice_file_count != 1 or not invoice_sources) and not invoice_file_errors:
             invoice_file_errors.append(
                 "Seçilen fatura dosyasından çıktı sayfaları oluşturulamadı. Dosyanın çalışma sayfalarını kontrol edin."
@@ -7641,14 +7612,12 @@ def run_analysis_pipeline(
         if invoice_file_errors:
             stats.setdefault("file_errors", []).extend(invoice_file_errors)
 
-    finalize_started_at = time.perf_counter()
     audit_results = audit_extracted_dataset(normalized_records)
     raw_columns = list(RAW_DATA_COLUMNS)
     for optional_column in OPTIONAL_RAW_DATA_COLUMNS:
         if any(optional_column in record for record in normalized_records):
             raw_columns.append(optional_column)
     raw_df = pd.DataFrame(normalized_records).reindex(columns=raw_columns)
-    finalization_seconds = time.perf_counter() - finalize_started_at
     logs = build_processing_logs(normalized_records, stats, audit_results)
     if eno_stats.get("eno_file"):
         logs.append(
@@ -7736,41 +7705,6 @@ def run_analysis_pipeline(
             )
             if warning:
                 logs.append(f"{source.get('output_sheet_name', OUR_INVOICES_LABEL)}: {warning}")
-    core_timings = stats.get("performance_timings", {})
-    performance_timings = {
-        **core_timings,
-        "region_extraction_seconds": round(extraction_seconds, 3),
-        "normalization_seconds": round(normalization_seconds, 3),
-        "eno_enrichment_seconds": round(eno_seconds, 3),
-        "main_workbook_generation_seconds": round(workbook_seconds, 3),
-        "invoice_import_and_report_seconds": round(invoice_report_seconds, 3),
-        "final_audit_and_dataframe_seconds": round(finalization_seconds, 3),
-    }
-    stats["performance_timings"] = performance_timings
-    performance_timings["total_seconds"] = round(time.perf_counter() - pipeline_started_at, 3)
-    logs.append(
-        "Süre ölçümü | "
-        f"dosya bulma: {performance_timings.get('file_discovery_seconds', 0):.2f} sn; "
-        f"dosya okuma/ayırıştırma: {performance_timings.get('file_read_seconds', 0):.2f} sn; "
-        f"filtreleme: {performance_timings.get('filter_seconds', 0):.2f} sn; "
-        f"ETSO birleştirme: {performance_timings.get('aggregation_seconds', 0):.2f} sn; "
-        f"normalleştirme: {normalization_seconds:.2f} sn; "
-        f"Kesin Liste eşleştirmesi: {eno_seconds:.2f} sn; "
-        f"ana Excel ve özet: {workbook_seconds:.2f} sn; "
-        f"fatura aktarımı/raporu: {invoice_report_seconds:.2f} sn; "
-        f"son kontrol: {finalization_seconds:.2f} sn; "
-        f"toplam analiz: {performance_timings['total_seconds']:.2f} sn."
-    )
-    slowest_regions = core_timings.get("slowest_regions", [])
-    if slowest_regions:
-        logs.append(
-            "En yavaş bölgeler | "
-            + "; ".join(
-                f"{item['region']}: {item['total_seconds']:.2f} sn "
-                f"(okuma {item['file_read_seconds']:.2f}, filtre {item['filter_seconds']:.2f})"
-                for item in slowest_regions
-            )
-        )
     if status_callback:
         status_callback("Analiz tamamlandı.", 100)
     return raw_df, stats, audit_results, output_bytes, logs, invoice_sources
@@ -9712,7 +9646,6 @@ def prepare_additional_download_reports_after_analysis(
     mapping_path: str | None,
 ) -> bool:
     """Prepare secondary reports after the main download cards are rendered."""
-    report_preparation_started_at = time.perf_counter()
     report_state_keys = (
         "consumption_report_signature",
         "consumption_report_error",
@@ -9757,16 +9690,7 @@ def prepare_additional_download_reports_after_analysis(
         bool(st.session_state.get("consumption_report_bytes")),
         bool(st.session_state.get("fee_difference_transfer_bytes")),
     )
-    changed = before != after
-    if changed:
-        elapsed = round(time.perf_counter() - report_preparation_started_at, 3)
-        performance_timings = stats.setdefault("performance_timings", {})
-        performance_timings["additional_reports_seconds"] = elapsed
-        processing_logs = st.session_state.setdefault("processing_logs", [])
-        processing_logs.append(
-            f"Süre ölçümü | Ek raporların hazırlanması: {elapsed:.2f} sn."
-        )
-    return changed
+    return before != after
 
 
 def main() -> None:
