@@ -13,6 +13,7 @@ import math
 import os
 import re
 import sys
+import time
 import warnings
 from pathlib import Path
 from typing import Any, Iterable
@@ -1881,7 +1882,7 @@ def initialize_session_state() -> None:
         "output_bytes": None,
         "invoice_sources": [],
         "subscription_group_mismatches": [],
-        "subscription_group_mismatch_report_bytes": None,
+        "group_mismatch_report_bytes": None,
         "tariff_group_mismatches": [],
         "fee_difference_transfer_bytes": None,
         "fee_difference_transfer_signature": None,
@@ -1956,7 +1957,7 @@ def clear_analysis_state() -> None:
     st.session_state["output_bytes"] = None
     st.session_state["invoice_sources"] = []
     st.session_state["subscription_group_mismatches"] = []
-    st.session_state["subscription_group_mismatch_report_bytes"] = None
+    st.session_state["group_mismatch_report_bytes"] = None
     st.session_state["tariff_group_mismatches"] = []
     st.session_state["fee_difference_transfer_bytes"] = None
     st.session_state["fee_difference_transfer_signature"] = None
@@ -5884,21 +5885,26 @@ def prepare_fee_difference_transfer_report(
 
 
 
-def build_subscription_group_mismatch_report(rows: list[dict[str, Any]]) -> bytes:
+def build_group_mismatch_report(
+    rows: list[dict[str, Any]],
+    *,
+    region_summary: bool = False,
+) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
 
+    title = "Tarife Grubu Farklar\u0131" if region_summary else "Abone Grubu Farklar\u0131"
     headers = [
         "ETSO",
         "Da\u011f\u0131t\u0131m \u015eirketi",
         "M\u00fc\u015fteri",
-        "Bizim Kesti\u011fimiz Abone Grubu",
-        "Da\u011f\u0131t\u0131m\u0131n Kesti\u011fi Abone Grubu",
+        "Bizim Tarife Grubumuz" if region_summary else "Bizim Kesti\u011fimiz Abone Grubu",
+        "Da\u011f\u0131t\u0131m Tarife Grubu" if region_summary else "Da\u011f\u0131t\u0131m\u0131n Kesti\u011fi Abone Grubu",
     ]
     workbook = Workbook()
     worksheet = workbook.active
-    worksheet.title = "Abone Grubu Farklar\u0131"
+    worksheet.title = title
     header_fill = PatternFill(fill_type="solid", fgColor="305496")
     header_font = Font(bold=True, color="FFFFFF")
     bottom_border = Border(bottom=Side(style="thin", color="D9E1F2"))
@@ -7403,6 +7409,7 @@ def run_analysis_pipeline(
     distribution_only_mode: bool = False,
 ) -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any], bytes, list[str], list[dict[str, Any]]]:
     """Doğrulanmış çekirdeği çalıştır ve maskesiz Excel'i bellekte oluştur."""
+    pipeline_started_at = time.perf_counter()
     if not root_folder and invoice_file:
         if status_callback:
             status_callback("Yaln\u0131zca Bizim Kesti\u011fimiz Faturalar verisi haz\u0131rlan\u0131yor.", 10)
@@ -7418,6 +7425,7 @@ def run_analysis_pipeline(
         base_buffer = io.BytesIO()
         base_workbook.save(base_buffer)
         base_workbook.close()
+        invoice_started_at = time.perf_counter()
         output_bytes, invoice_sources, invoice_file_errors, invoice_file_count = append_selected_invoice_file(
             base_buffer.getvalue(),
             invoice_file,
@@ -7425,12 +7433,14 @@ def run_analysis_pipeline(
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
         )
+        invoice_report_seconds = time.perf_counter() - invoice_started_at
         if invoice_file_count != 1 or not invoice_sources:
             if not invoice_file_errors:
                 invoice_file_errors.append(
                     "Se\u00e7ilen fatura dosyas\u0131ndan Bizim Kesti\u011fimiz 2 sayfas\u0131 olu\u015fturulamad\u0131."
                 )
 
+        preview_started_at = time.perf_counter()
         preview_records: list[dict[str, Any]] = []
         if invoice_sources and not invoice_file_errors:
             preview_workbook = load_workbook(io.BytesIO(output_bytes), read_only=True, data_only=True)
@@ -7459,6 +7469,7 @@ def run_analysis_pipeline(
             finally:
                 preview_workbook.close()
         preview_df = pd.DataFrame(preview_records)
+        preview_seconds = time.perf_counter() - preview_started_at
         stats = {
             "expected_region_count": 0,
             "read_region_count": 0,
@@ -7477,6 +7488,10 @@ def run_analysis_pipeline(
                 ),
                 {},
             ),
+            "performance_timings": {
+                "invoice_import_and_report_seconds": round(invoice_report_seconds, 3),
+                "preview_dataframe_seconds": round(preview_seconds, 3),
+            },
         }
         region_source_rows = sum(
             int(source.get("region_invoice_source_row_count", 0))
@@ -7501,6 +7516,15 @@ def run_analysis_pipeline(
             )
         if invoice_file_errors:
             logs.extend(f"{OUR_INVOICES_LABEL}: {error}" for error in invoice_file_errors)
+        stats["performance_timings"]["total_seconds"] = round(
+            time.perf_counter() - pipeline_started_at, 3
+        )
+        logs.append(
+            "Süre ölçümü | "
+            f"Fatura okuma/rapor: {invoice_report_seconds:.2f} sn; "
+            f"önizleme tablosu: {preview_seconds:.2f} sn; "
+            f"toplam analiz: {stats['performance_timings']['total_seconds']:.2f} sn."
+        )
         for source in invoice_sources:
             if source.get("reconciliation_consumption_sheet_name") or source.get("reconciliation_consumption_comparison_sheet_name"):
                 logs.append(
@@ -7540,30 +7564,39 @@ def run_analysis_pipeline(
                 return
             status_callback(message, min(70, max(0, int(round(percent * 0.7)))))
 
+        extraction_started_at = time.perf_counter()
         extracted_records, stats = process_all_regions(
             base_path=root_folder,
             mapping_file_path=mapping_path,
             status_callback=report_region_progress,
             return_stats=True,
         )
+        extraction_seconds = time.perf_counter() - extraction_started_at
         if status_callback:
             status_callback("ETSO kayıtları ve dağıtım şirketi alanları düzenleniyor.", 75)
+        normalization_started_at = time.perf_counter()
         normalized_records = normalize_extracted_regions(extracted_records)
+        normalization_seconds = time.perf_counter() - normalization_started_at
         # ENO zenginleştirme: EIC dönüşümü, Sayaç ID aktarımı ve boş Müşteri doldurma
         if status_callback:
             status_callback("Sayaç ve EIC bilgileri Kesin Liste ile eşleştiriliyor.", 79)
+        eno_started_at = time.perf_counter()
         eno_stats = enrich_from_eno_file(
             normalized_records,
             root_folder,
             eno_file_path=eno_file_path,
         )
+        eno_seconds = time.perf_counter() - eno_started_at
         if status_callback:
             status_callback("Dağıtım Excel'i ve özet sayfası hazırlanıyor.", 84)
+        workbook_started_at = time.perf_counter()
         output_buffer = io.BytesIO()
         save_to_excel(normalized_records, output_buffer)
         output_bytes = add_summary_worksheet(output_buffer.getvalue(), normalized_records)
+        workbook_seconds = time.perf_counter() - workbook_started_at
         if status_callback and invoice_file:
             status_callback("Fatura dosyası aktarılıyor; tarifeler ve ETSO karşılaştırmaları hazırlanıyor.", 89)
+        invoice_started_at = time.perf_counter()
         output_bytes, invoice_sources, invoice_file_errors, invoice_file_count = append_selected_invoice_file(
             output_bytes,
             invoice_file,
@@ -7571,6 +7604,7 @@ def run_analysis_pipeline(
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
         )
+        invoice_report_seconds = time.perf_counter() - invoice_started_at
         if invoice_file and (invoice_file_count != 1 or not invoice_sources) and not invoice_file_errors:
             invoice_file_errors.append(
                 "Seçilen fatura dosyasından çıktı sayfaları oluşturulamadı. Dosyanın çalışma sayfalarını kontrol edin."
@@ -7607,12 +7641,14 @@ def run_analysis_pipeline(
         if invoice_file_errors:
             stats.setdefault("file_errors", []).extend(invoice_file_errors)
 
+    finalize_started_at = time.perf_counter()
     audit_results = audit_extracted_dataset(normalized_records)
     raw_columns = list(RAW_DATA_COLUMNS)
     for optional_column in OPTIONAL_RAW_DATA_COLUMNS:
         if any(optional_column in record for record in normalized_records):
             raw_columns.append(optional_column)
     raw_df = pd.DataFrame(normalized_records).reindex(columns=raw_columns)
+    finalization_seconds = time.perf_counter() - finalize_started_at
     logs = build_processing_logs(normalized_records, stats, audit_results)
     if eno_stats.get("eno_file"):
         logs.append(
@@ -7700,6 +7736,41 @@ def run_analysis_pipeline(
             )
             if warning:
                 logs.append(f"{source.get('output_sheet_name', OUR_INVOICES_LABEL)}: {warning}")
+    core_timings = stats.get("performance_timings", {})
+    performance_timings = {
+        **core_timings,
+        "region_extraction_seconds": round(extraction_seconds, 3),
+        "normalization_seconds": round(normalization_seconds, 3),
+        "eno_enrichment_seconds": round(eno_seconds, 3),
+        "main_workbook_generation_seconds": round(workbook_seconds, 3),
+        "invoice_import_and_report_seconds": round(invoice_report_seconds, 3),
+        "final_audit_and_dataframe_seconds": round(finalization_seconds, 3),
+    }
+    stats["performance_timings"] = performance_timings
+    performance_timings["total_seconds"] = round(time.perf_counter() - pipeline_started_at, 3)
+    logs.append(
+        "Süre ölçümü | "
+        f"dosya bulma: {performance_timings.get('file_discovery_seconds', 0):.2f} sn; "
+        f"dosya okuma/ayırıştırma: {performance_timings.get('file_read_seconds', 0):.2f} sn; "
+        f"filtreleme: {performance_timings.get('filter_seconds', 0):.2f} sn; "
+        f"ETSO birleştirme: {performance_timings.get('aggregation_seconds', 0):.2f} sn; "
+        f"normalleştirme: {normalization_seconds:.2f} sn; "
+        f"Kesin Liste eşleştirmesi: {eno_seconds:.2f} sn; "
+        f"ana Excel ve özet: {workbook_seconds:.2f} sn; "
+        f"fatura aktarımı/raporu: {invoice_report_seconds:.2f} sn; "
+        f"son kontrol: {finalization_seconds:.2f} sn; "
+        f"toplam analiz: {performance_timings['total_seconds']:.2f} sn."
+    )
+    slowest_regions = core_timings.get("slowest_regions", [])
+    if slowest_regions:
+        logs.append(
+            "En yavaş bölgeler | "
+            + "; ".join(
+                f"{item['region']}: {item['total_seconds']:.2f} sn "
+                f"(okuma {item['file_read_seconds']:.2f}, filtre {item['filter_seconds']:.2f})"
+                for item in slowest_regions
+            )
+        )
     if status_callback:
         status_callback("Analiz tamamlandı.", 100)
     return raw_df, stats, audit_results, output_bytes, logs, invoice_sources
@@ -9153,27 +9224,17 @@ def render_analysis_panel(
     region_summary_available = any(
         source.get("invoice_format") == "region_summary" for source in invoice_sources
     )
-    if region_summary_available:
-        tariff_mismatches = st.session_state.get("tariff_group_mismatches") or []
-        with st.expander("\U0001F5C2 Tarife Grubu Farklar\u0131", expanded=True):
-            if group_comparison_available and tariff_mismatches:
-                st.dataframe(
-                    style_preview_dataframe(
-                        format_dataframe_for_ui(pd.DataFrame(tariff_mismatches))
-                    ),
-                    hide_index=True,
-                    width="stretch",
-                    height=420,
-                    row_height=36,
-                )
-            elif group_comparison_available:
-                st.success("Tarife grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
-            else:
-                st.caption("Tarife grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
-
-    group_mismatches = st.session_state.get("subscription_group_mismatches") or []
-    st.markdown('<div id="subscription-group-mismatch-preview"></div>', unsafe_allow_html=True)
-    with st.expander("\U0001F465 Abone Grubu Farklar\u0131", expanded=True):
+    group_mismatches = (
+        st.session_state.get("tariff_group_mismatches") or []
+        if region_summary_available
+        else st.session_state.get("subscription_group_mismatches") or []
+    )
+    group_mismatch_title = (
+        "Tarife Grubu Farklar\u0131" if region_summary_available else "Abone Grubu Farklar\u0131"
+    )
+    group_mismatch_icon = "\U0001F5C2" if region_summary_available else "\U0001F465"
+    st.markdown('<div id="group-mismatch-preview"></div>', unsafe_allow_html=True)
+    with st.expander(f"{group_mismatch_icon} {group_mismatch_title}", expanded=True):
         if group_comparison_available and group_mismatches:
             mismatch_display_df = format_dataframe_for_ui(pd.DataFrame(group_mismatches))
             st.markdown(
@@ -9181,9 +9242,9 @@ def render_analysis_panel(
                 unsafe_allow_html=True,
             )
         elif group_comparison_available:
-            st.success("Abone grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
+            st.success("Farkl\u0131 grup bulunan ETSO kayd\u0131 yok.")
         else:
-            st.caption("Abone grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
+            st.caption("Grup farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
 
     if group_comparison_available:
         gap_source = next(
@@ -9309,7 +9370,7 @@ def render_sidebar_download_card(
         "ours_reconciliation_consumption_report_bytes": "purple",
         "fee_difference_transfer_report": "orange",
         "distribution_reconciliation_consumption_report_bytes": "orange",
-        "subscription_group_mismatch_report": "purple",
+        "group_mismatch_report": "purple",
         "distribution_missing_confirmed_invoice_report": "blue",
     }.get(key, "green")
     icon_name = (
@@ -9499,20 +9560,41 @@ def render_sidebar_downloads(root_folder: str, invoice_file: str) -> None:
                 accent="blue",
             )
         else:
-            group_mismatches = st.session_state.get("subscription_group_mismatches") or []
-            mismatch_bytes = st.session_state.get("subscription_group_mismatch_report_bytes")
+            invoice_sources = st.session_state.get("invoice_sources") or []
+            region_summary_available = any(
+                source.get("invoice_format") == "region_summary"
+                for source in invoice_sources
+            )
+            group_mismatches = (
+                st.session_state.get("tariff_group_mismatches") or []
+                if region_summary_available
+                else st.session_state.get("subscription_group_mismatches") or []
+            )
+            mismatch_title = (
+                "Tarife Grubu Farklar\u0131"
+                if region_summary_available
+                else "Abone Grubu Farklar\u0131"
+            )
+            mismatch_bytes = st.session_state.get("group_mismatch_report_bytes")
             if group_mismatches and not mismatch_bytes:
-                mismatch_bytes = build_subscription_group_mismatch_report(group_mismatches)
-                st.session_state["subscription_group_mismatch_report_bytes"] = mismatch_bytes
+                mismatch_bytes = build_group_mismatch_report(
+                    group_mismatches,
+                    region_summary=region_summary_available,
+                )
+                st.session_state["group_mismatch_report_bytes"] = mismatch_bytes
             if mismatch_bytes:
                 render_sidebar_download_card(
-                    "Abone Grubu Farklar\u0131",
-                    "Bizim kesti\u011fimiz ve da\u011f\u0131t\u0131m\u0131n kesti\u011fi abone gruplar\u0131n\u0131 ETSO baz\u0131nda indirin.",
-                    key="subscription_group_mismatch_report",
+                    mismatch_title,
+                    "Y\u00fcklenen icmale g\u00f6re farkl\u0131 grup bulunan ETSO kay\u0131tlar\u0131.",
+                    key="group_mismatch_report",
                     data=mismatch_bytes,
-                    file_name="Abone_Grubu_Farklari.xlsx",
-                    preview_anchor="subscription-group-mismatch-preview",
-                    accent="orange",
+                    file_name=(
+                        "Tarife_Grubu_Farklari.xlsx"
+                        if region_summary_available
+                        else "Abone_Grubu_Farklari.xlsx"
+                    ),
+                    preview_anchor="group-mismatch-preview",
+                    accent="purple",
                 )
 
             missing_invoice_bytes = st.session_state.get(
@@ -9630,6 +9712,7 @@ def prepare_additional_download_reports_after_analysis(
     mapping_path: str | None,
 ) -> bool:
     """Prepare secondary reports after the main download cards are rendered."""
+    report_preparation_started_at = time.perf_counter()
     report_state_keys = (
         "consumption_report_signature",
         "consumption_report_error",
@@ -9674,7 +9757,16 @@ def prepare_additional_download_reports_after_analysis(
         bool(st.session_state.get("consumption_report_bytes")),
         bool(st.session_state.get("fee_difference_transfer_bytes")),
     )
-    return before != after
+    changed = before != after
+    if changed:
+        elapsed = round(time.perf_counter() - report_preparation_started_at, 3)
+        performance_timings = stats.setdefault("performance_timings", {})
+        performance_timings["additional_reports_seconds"] = elapsed
+        processing_logs = st.session_state.setdefault("processing_logs", [])
+        processing_logs.append(
+            f"Süre ölçümü | Ek raporların hazırlanması: {elapsed:.2f} sn."
+        )
+    return changed
 
 
 def main() -> None:

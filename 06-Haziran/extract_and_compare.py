@@ -297,6 +297,7 @@ import unicodedata
 import openpyxl
 import xlrd
 import sys
+import time
 import pandas as pd
 from xml.etree import ElementTree as ET
 from html.parser import HTMLParser
@@ -781,16 +782,29 @@ def read_html_content(
 
     # Pick table with most rows (main data table)
     table = max(parser.tables, key=len)
-    if not table or len(table) < 2:
+    if not table:
         return data_rows
 
     # Dinamik header detection - HTML formatı için
     headers = table[0]
     header_row_index = 0
+    headerless_yesilirmak_data = (
+        normalize_region_name(region_name or '', to_format='reference') == 'Yeşilırmak EDAŞ'
+        and len(headers) == 49
+        and bool(headers)
+        and re.fullmatch(r'\d{6,}', str(headers[0]).strip()) is not None
+    )
+
+    # Eski Yeşilırmak .xls dışa aktarımları HTML tablosu içerir ve başlık satırı
+    # taşımaz. 49 sütunlu düzen eski mapping ile örtüştüğünden ilk satırı veri
+    # olarak koru; sentetik başlıklar yalnızca sütun indekslerini çözmek içindir.
+    if headerless_yesilirmak_data:
+        header_row_index = -1
+        headers = [f'__source_column_{index}' for index in range(len(headers))]
 
     # İlk satırın header olabileceğini kontrol et (başlık banner satırlarını atla)
     row0_vals = [h for h in headers if h is not None and str(h).strip()]
-    if len(row0_vals) <= 2:
+    if not headerless_yesilirmak_data and len(row0_vals) <= 2:
         # İlk satır banner, gerçek header satırını ara (en az 3 sütunlu)
         for i, row in enumerate(table):
             r_vals = [h for h in row if h is not None and str(h).strip()]
@@ -807,7 +821,11 @@ def read_html_content(
     etso_idx = indices['etso']
     # Notlar 12 #3: Standart dışı format kontrolü
     if etso_idx < 0:
-        if warning_collector is not None and is_known_source_header_layout(region_name):
+        if (
+            warning_collector is not None
+            and is_known_source_header_layout(region_name)
+            and not headerless_yesilirmak_data
+        ):
             report_source_header_mismatches(
                 headers,
                 region_mapping,
@@ -820,7 +838,7 @@ def read_html_content(
             )
         print(f"  [UYARI] {region_name}: ETSO sütunu bulunamadı – standart dışı format, atlanıyor")
         return []
-    if warning_collector is not None:
+    if warning_collector is not None and not headerless_yesilirmak_data:
         report_source_header_mismatches(
             headers,
             region_mapping,
@@ -1622,8 +1640,13 @@ def read_excel_content(
             validation_headers = headers
             validation_header_row_number = 1
             if is_known_source_header_layout(region_name):
-                header_scan_rows = [headers, *islice(row_iterator, 4)]
-                validation_row_index, validation_headers = find_effective_header_row(header_scan_rows)
+                # Yeşilırmak'ın yeni Excel düzeninde başlıklar yedi satırlık
+                # rapor bandının altında gelebiliyor. Bilinen kaynaklarda ilk
+                # 15 satıra bakarak gerçek başlık satırını bul.
+                header_scan_rows = [headers, *islice(row_iterator, 14)]
+                validation_row_index, validation_headers = find_effective_header_row(
+                    header_scan_rows, scan_limit=15
+                )
                 validation_header_row_number = validation_row_index + 1
                 headers = validation_headers
                 source_rows = chain(header_scan_rows[validation_row_index + 1:], row_iterator)
@@ -1994,7 +2017,10 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
     if not os.path.isfile(active_mapping_file):
         raise FileNotFoundError(f"Mapping dosyası bulunamadı: {active_mapping_file}")
 
+    pipeline_started_at = time.perf_counter()
+    mapping_started_at = time.perf_counter()
     mapping = load_mapping_new(active_mapping_file)
+    mapping_load_seconds = time.perf_counter() - mapping_started_at
     all_data = []
     total_extracted = 0
     total_zero_bedel_filtered = 0
@@ -2007,6 +2033,7 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
     file_errors = []
     source_header_warnings = []
     per_region_records = {}
+    per_region_timings = {}
     correction_counts = {'Tarife Grubu': 0, 'AG OG': 0, 'TERİM': 0}
     correction_example_counts = {'Tarife Grubu': 0, 'AG OG': 0, 'TERİM': 0}
     correction_examples = []
@@ -2062,6 +2089,10 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
                 actual_folders[folder_name.casefold()] = folder_name
 
     for region_index, region in enumerate(regions, start=1):
+        region_started_at = time.perf_counter()
+        discovery_seconds = 0.0
+        file_read_seconds = 0.0
+        filter_seconds = 0.0
         if status_callback:
             progress_value = 5 + int(((region_index - 1) / max(1, len(regions))) * 85)
             status_callback(f"İşleniyor: {region}", progress_value)
@@ -2070,6 +2101,13 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
 
         if mapped_region_name not in mapping.get('regions', {}):
             print(f"[ERROR] {region}: Mapping bulunamadı")
+            per_region_timings[region] = {
+                'files': 0,
+                'discovery_seconds': 0.0,
+                'file_read_seconds': 0.0,
+                'filter_seconds': 0.0,
+                'total_seconds': round(time.perf_counter() - region_started_at, 3),
+            }
             continue
 
         region_mapping = mapping['regions'][mapped_region_name].copy()
@@ -2101,14 +2139,30 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
                     break
             if not resolved:
                 print(f"[ERROR] {region}: Klasör bulunamadı")
+                per_region_timings[region] = {
+                    'files': 0,
+                    'discovery_seconds': 0.0,
+                    'file_read_seconds': 0.0,
+                    'filter_seconds': 0.0,
+                    'total_seconds': round(time.perf_counter() - region_started_at, 3),
+                }
                 continue
 
         # Vangölü EDAŞ dahil tüm alt klasörleri derinlemesine tara.
+        discovery_started_at = time.perf_counter()
         excel_files = discover_supported_files(region_path)
+        discovery_seconds = time.perf_counter() - discovery_started_at
         total_discovered_files += len(excel_files)
 
         if not excel_files:
             print(f"[WARNING] {region}: Hiç Excel dosyası bulunamadı")
+            per_region_timings[region] = {
+                'files': 0,
+                'discovery_seconds': round(discovery_seconds, 3),
+                'file_read_seconds': 0.0,
+                'filter_seconds': 0.0,
+                'total_seconds': round(time.perf_counter() - region_started_at, 3),
+            }
             continue
 
         region_all_data = []
@@ -2124,6 +2178,7 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
             alt_region_mapping['category_source_values'] = category_source_values
             alt_region_mapping['rules'] = rules
 
+        file_read_started_at = time.perf_counter()
         for fname, fpath in excel_files:
             # Region-specific file filtering (AKEDAŞ: TL_Raporu, Uludağ: 4008-TL)
             if not extract_file_filter(region, rules, fname):
@@ -2238,10 +2293,12 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
             if file_was_processed:
                 total_processed_files += 1
 
+        file_read_seconds = time.perf_counter() - file_read_started_at
         total_extracted += processed_count
         print(f"* {region}: {processed_count} satır çıkarıldı ({len(excel_files)} dosya)")
 
         # Per-region filtering
+        filter_started_at = time.perf_counter()
         (
             filtered_region_data,
             zero_bedel_filtered,
@@ -2250,9 +2307,17 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
             absurd_bedel_filtered,
             unidentified_row_filtered,
         ) = filter_extracted_data(region_all_data, region_name=region)
+        filter_seconds = time.perf_counter() - filter_started_at
 
         all_data.extend(filtered_region_data)
         per_region_records[region] = len(filtered_region_data)
+        per_region_timings[region] = {
+            'files': len(excel_files),
+            'discovery_seconds': round(discovery_seconds, 3),
+            'file_read_seconds': round(file_read_seconds, 3),
+            'filter_seconds': round(filter_seconds, 3),
+            'total_seconds': round(time.perf_counter() - region_started_at, 3),
+        }
 
         # Per-region statistics
         if zero_bedel_filtered > 0:
@@ -2286,6 +2351,7 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
     if total_unidentified_row_filtered > 0:
         print(f"\nINFO: {total_unidentified_row_filtered} unidentified summary rows filtered")
 
+    aggregation_started_at = time.perf_counter()
     # ETSO Aggregation: Notlar 3 #1, #2, #3
     # Aynı ETSO koduna sahip kayıtları topla (bölge bazında)
     # Sayısal alanlar: SUM, Güç kW/Kurulu Güç: MAX, Metin alanları: ilk boş olmayan değer
@@ -2543,6 +2609,7 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
         aggregated_data.append(merged)
     
     all_data = aggregated_data
+    aggregation_seconds = time.perf_counter() - aggregation_started_at
     
     print(f"After aggregation: {len(all_data)} records")
     print(f"Records merged: {aggregation_count} records")
@@ -2620,6 +2687,29 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
             float(row.get('Tazminat Bedeli', 0) or 0) for row in all_data
         ),
     }
+    slowest_regions = sorted(
+        (
+            {'region': region_name, **timing}
+            for region_name, timing in per_region_timings.items()
+        ),
+        key=lambda item: item['total_seconds'],
+        reverse=True,
+    )[:5]
+    stats['performance_timings'] = {
+        'mapping_load_seconds': round(mapping_load_seconds, 3),
+        'file_discovery_seconds': round(
+            sum(item['discovery_seconds'] for item in per_region_timings.values()), 3
+        ),
+        'file_read_seconds': round(
+            sum(item['file_read_seconds'] for item in per_region_timings.values()), 3
+        ),
+        'filter_seconds': round(
+            sum(item['filter_seconds'] for item in per_region_timings.values()), 3
+        ),
+        'aggregation_seconds': round(aggregation_seconds, 3),
+        'core_total_seconds': round(time.perf_counter() - pipeline_started_at, 3),
+        'slowest_regions': slowest_regions,
+    }
 
     if status_callback:
         status_callback("İşlem tamamlandı.", 100)
@@ -2630,18 +2720,18 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
 
 
 def _format_guc_kw(value):
-    """Yeşilırmak EDAŞ Güç kW string değerlerini (ör. '500,00000000000000') 2 ondalıklı float'a dönüştür."""
+    """Yeşilırmak Güç kW değerini tam hassasiyetle sayıya dönüştür."""
     if value is None or value == '':
         return ''
     if isinstance(value, (int, float)):
-        return round(float(value), 2)
+        return float(value)
     val_str = str(value).strip()
     if not val_str or val_str.lower() in ('none', 'boş'):
         return ''
     # Türkçe virgüllü string veya düz sayı
     try:
         cleaned = val_str.replace(' ', '').replace('.', '').replace(',', '.')
-        return round(float(cleaned), 2)
+        return float(cleaned)
     except (ValueError, TypeError):
         return val_str  # Dönüştürülemezse orijinali bırak
 
