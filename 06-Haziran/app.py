@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import base64
 import html
 import hashlib
 import io
@@ -409,7 +408,10 @@ def inject_corporate_css() -> None:
             [data-testid="stSidebar"] :is(
                 .st-key-select_eno_file,
                 .st-key-select_reconciliation_consumption_file,
-                .st-key-select_ges_production_file
+                .st-key-select_ges_production_file,
+                .st-key-select_eno_file_selected,
+                .st-key-select_reconciliation_consumption_file_selected,
+                .st-key-select_ges_production_file_selected
             ) div.stButton > button {
                 background: #305496 !important;
                 background-color: #305496 !important;
@@ -420,7 +422,10 @@ def inject_corporate_css() -> None:
             [data-testid="stSidebar"] :is(
                 .st-key-select_eno_file,
                 .st-key-select_reconciliation_consumption_file,
-                .st-key-select_ges_production_file
+                .st-key-select_ges_production_file,
+                .st-key-select_eno_file_selected,
+                .st-key-select_reconciliation_consumption_file_selected,
+                .st-key-select_ges_production_file_selected
             ) div.stButton > button :is(span, p, svg) {
                 color: #FFFFFF !important;
                 fill: #FFFFFF !important;
@@ -428,7 +433,10 @@ def inject_corporate_css() -> None:
             [data-testid="stSidebar"] :is(
                 .st-key-select_eno_file,
                 .st-key-select_reconciliation_consumption_file,
-                .st-key-select_ges_production_file
+                .st-key-select_ges_production_file,
+                .st-key-select_eno_file_selected,
+                .st-key-select_reconciliation_consumption_file_selected,
+                .st-key-select_ges_production_file_selected
             ) div.stButton > button:hover {
                 background: #ED7D31 !important;
                 background-color: #ED7D31 !important;
@@ -579,7 +587,9 @@ def inject_corporate_css() -> None:
             .st-key-select_distribution_folder,
             .st-key-select_our_invoice_file,
             .st-key-select_reconciliation_consumption_file,
-            .st-key-select_eno_file
+            .st-key-select_eno_file,
+            .st-key-select_reconciliation_consumption_file_selected,
+            .st-key-select_eno_file_selected
         ) div.stButton > button {
             box-sizing: border-box;
             width: 100%;
@@ -687,6 +697,19 @@ def inject_corporate_css() -> None:
             background: var(--ck-orange);
             content: "";
         }
+        .ck-version {
+            display: inline-flex;
+            vertical-align: middle;
+            align-items: center;
+            margin-left: .4rem;
+            padding: .2rem .55rem;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--ck-blue) 13%, var(--ck-surface));
+            color: var(--ck-blue);
+            font-size: .72rem;
+            font-weight: 760;
+            letter-spacing: 0;
+        }
         .ck-subtitle {
             max-width: 58rem;
             color: var(--ck-muted);
@@ -709,28 +732,103 @@ def inject_corporate_css() -> None:
             border-bottom: 1px solid var(--ck-border);
         }
         .ck-card {
-            min-height: 112px;
+            display: flex;
+            min-height: 96px;
+            align-items: center;
+            gap: .85rem;
             background: var(--ck-surface);
             border: 1px solid var(--ck-border);
             border-left: 4px solid var(--ck-orange);
             border-radius: 12px;
-            padding: 1.05rem 1.1rem;
+            padding: .8rem .9rem;
             box-shadow: var(--ck-shadow);
         }
+        .ck-card-icon {
+            display: flex;
+            flex: 0 0 3rem;
+            width: 3rem;
+            height: 3rem;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: color-mix(in srgb, var(--ck-blue) 11%, var(--ck-surface));
+            color: var(--ck-blue);
+            font-size: 1.35rem;
+        }
+        .ck-card-icon--green {
+            background: color-mix(in srgb, var(--ck-green) 13%, var(--ck-surface));
+            color: var(--ck-green);
+        }
+        .ck-card-content { min-width: 0; }
         .ck-card-label {
             color: var(--ck-muted);
-            font-size: .8rem;
+            font-size: .84rem;
             font-weight: 680;
-            letter-spacing: .045em;
-            text-transform: uppercase;
+            letter-spacing: 0;
         }
         .ck-card-value {
             color: var(--ck-text);
-            font-size: 1.62rem;
+            font-size: 1.78rem;
             font-weight: 760;
             letter-spacing: -.03em;
             line-height: 1.25;
+            margin-top: .18rem;
+        }
+        .ck-sidebar-summary {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin: .35rem 0 .5rem;
+            padding: .75rem .85rem;
+            border: 1px solid color-mix(in srgb, var(--ck-blue) 16%, var(--ck-border));
+            border-radius: 13px;
+            background: color-mix(in srgb, var(--ck-blue) 8%, var(--ck-surface));
+            color: var(--ck-text);
+        }
+        .ck-sidebar-summary-icon { color: var(--ck-blue); font-size: 1.25rem; }
+        .ck-sidebar-summary-label { font-size: .78rem; font-weight: 650; }
+        .ck-sidebar-summary-value { color: var(--ck-blue); font-size: 1.3rem; font-weight: 780; }
+        [class*="st-key-sidebar_download_card_"] {
+            box-sizing: border-box;
+            width: 100%;
+            margin: .65rem 0 1rem;
+            padding: .85rem .9rem;
+            border: 1px solid var(--ck-border);
+            border-left: 5px solid var(--ck-blue);
+            border-radius: 16px;
+            background: var(--ck-surface);
+            box-shadow: 0 8px 20px rgba(39, 55, 77, 0.1);
+        }
+        [class*="st-key-sidebar_download_card_orange"] {
+            border-left-color: #ED7D31;
+        }
+        [class*="st-key-sidebar_download_card_"]:hover {
+            box-shadow: 0 11px 24px rgba(39, 55, 77, 0.15);
+            transform: translateY(-1px);
+        }
+        .ck-download-card-title {
+            margin: 0 0 .5rem;
+            font-size: 1.05rem;
+            font-weight: 720;
+            line-height: 1.25;
+        }
+        .ck-download-card-title a {
+            color: var(--ck-text);
+            text-decoration: none;
+        }
+        .ck-download-card-title a:hover { color: var(--ck-blue); }
+        .ck-download-preview-link {
+            display: inline-block;
             margin-top: .55rem;
+            color: var(--ck-blue);
+            font-size: .86rem;
+            font-weight: 650;
+            text-decoration: none;
+        }
+        .ck-download-preview-link:hover { text-decoration: underline; }
+        [class*="st-key-sidebar_download_card_"] [data-testid="stCaptionContainer"] {
+            font-size: .86rem;
+            line-height: 1.5;
         }
         [data-testid="stWidgetLabel"] p,
         [data-testid="stCaptionContainer"] { color: var(--ck-muted); }
@@ -811,7 +909,9 @@ def inject_corporate_css() -> None:
         :is(
             .st-key-distribution_only_preview,
             .st-key-invoice_only_preview,
-            .st-key-combined_results_preview
+            .st-key-combined_results_preview,
+            .st-key-consumption_report_preview,
+            .st-key-fee_transfer_preview
         ) [data-testid="stDataFrame"] > :first-child {
             display: none !important;
         }
@@ -855,20 +955,6 @@ def inject_corporate_css() -> None:
             font-size: .86rem;
             line-height: 1.5;
         }
-        .st-key-consumption_comparison_card div.stDownloadButton > button,
-        .st-key-other_fee_transfer_card div.stDownloadButton > button {
-            min-height: 3rem;
-            border-radius: 11px;
-            box-shadow: 0 2px 5px rgba(39, 55, 77, 0.12);
-        }
-        .st-key-other_fee_transfer_card div.stDownloadButton > button {
-            background: #ED7D31;
-            border-color: #ED7D31;
-        }
-        .st-key-other_fee_transfer_card div.stDownloadButton > button:hover {
-            background: #D96A20;
-            border-color: #D96A20;
-        }
         .st-key-format_warning_panel [data-testid="stExpander"],
         .st-key-category_validation_panel [data-testid="stExpander"] {
             overflow: hidden;
@@ -898,12 +984,504 @@ def inject_corporate_css() -> None:
             font-weight: 700;
             letter-spacing: -0.01em;
         }
+        [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            background:
+                radial-gradient(ellipse at 96% 0%, rgba(191, 220, 255, .22), transparent 34rem),
+                var(--ck-canvas);
+        }
+        .ck-card {
+            --ck-card-accent: #169CF2;
+            position: relative;
+            z-index: 0;
+            overflow: hidden;
+            min-height: 112px;
+            padding: .9rem 1rem;
+            border: 1px solid color-mix(in srgb, var(--ck-card-accent) 19%, var(--ck-border));
+            border-left: 4px solid var(--ck-card-accent);
+            border-radius: 19px;
+            background: var(--ck-surface);
+            box-shadow: 0 9px 22px rgba(38, 89, 151, .075);
+        }
+        .ck-card::before,
+        .ck-card::after {
+            position: absolute;
+            z-index: 0;
+            content: "";
+            pointer-events: none;
+        }
+        .ck-card::before {
+            right: 0;
+            bottom: 0;
+            width: 11rem;
+            height: 2.8rem;
+            background-color: color-mix(in srgb, var(--ck-card-accent) 10%, transparent);
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64 C24 64 24 42 55 42 C80 42 84 54 110 54 C136 54 140 42 165 42 C188 42 198 26 220 24 L220 64 L0 64 Z' fill='white'/%3E%3C/svg%3E");
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: right bottom;
+            -webkit-mask-size: 100% 100%;
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64 C24 64 24 42 55 42 C80 42 84 54 110 54 C136 54 140 42 165 42 C188 42 198 26 220 24 L220 64 L0 64 Z' fill='white'/%3E%3C/svg%3E");
+            mask-repeat: no-repeat;
+            mask-position: right bottom;
+            mask-size: 100% 100%;
+        }
+        .ck-card::after {
+            right: 0;
+            bottom: 0;
+            width: 11rem;
+            height: 2.8rem;
+            background-color: color-mix(in srgb, var(--ck-card-accent) 15%, transparent);
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64 C24 64 24 52 55 52 C80 52 84 60 110 60 C136 60 140 52 165 52 C188 52 198 36 220 34 L220 64 L0 64 Z' fill='white'/%3E%3C/svg%3E");
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: right bottom;
+            -webkit-mask-size: 100% 100%;
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64 C24 64 24 52 55 52 C80 52 84 60 110 60 C136 60 140 52 165 52 C188 52 198 36 220 34 L220 64 L0 64 Z' fill='white'/%3E%3C/svg%3E");
+            mask-repeat: no-repeat;
+            mask-position: right bottom;
+            mask-size: 100% 100%;
+        }
+        .ck-card--blue { --ck-card-accent: #159CF2; }
+        .ck-card--purple { --ck-card-accent: #7567F8; }
+        .ck-card--green { --ck-card-accent: #42B12F; }
+        .ck-card--orange { --ck-card-accent: #FF921F; }
+        .ck-card-icon {
+            position: relative;
+            z-index: 1;
+            flex: 0 0 3.7rem;
+            width: 3.7rem;
+            height: 3.7rem;
+            border-radius: 16px;
+            background: color-mix(in srgb, var(--ck-card-accent) 12%, var(--ck-surface));
+            color: var(--ck-card-accent);
+        }
+        .ck-card-icon svg { width: 2rem; height: 2rem; display: block; }
+        .ck-card-icon--blue { --ck-card-accent: #159CF2; }
+        .ck-card-icon--purple { --ck-card-accent: #7567F8; }
+        .ck-card-icon--green { --ck-card-accent: #42B12F; }
+        .ck-card-icon--orange { --ck-card-accent: #FF921F; }
+        .ck-card-content { position: relative; z-index: 1; }
+        .ck-card-label { color: var(--ck-text); font-size: .9rem; font-weight: 720; }
+        .ck-card-value { color: var(--ck-text); font-size: 1.82rem; font-weight: 800; line-height: 1.15; }
+        .st-key-sidebar_downloads h3 {
+            position: relative;
+            margin: .4rem 0 1.15rem;
+            padding: .25rem 0 1rem;
+            border: 0;
+            color: var(--ck-text);
+            font-size: clamp(1.18rem, 1.55vw, 1.48rem);
+            font-weight: 820;
+            letter-spacing: -.035em;
+        }
+        .st-key-sidebar_downloads h3::before {
+            position: absolute;
+            right: 0;
+            bottom: .18rem;
+            left: 0;
+            height: 2px;
+            border-radius: 4px;
+            background: var(--ck-border);
+            content: "";
+        }
+        .st-key-sidebar_downloads h3::after {
+            position: absolute;
+            bottom: .06rem;
+            left: calc(50% - 2.4rem);
+            width: 4.8rem;
+            height: 6px;
+            border-radius: 6px;
+            background: #0877E8;
+            content: "";
+        }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading) {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            box-sizing: border-box;
+            width: 100%;
+            margin: .75rem 0 1.15rem;
+            padding: 1rem;
+            border: 1px solid color-mix(in srgb, var(--ck-blue) 12%, var(--ck-border));
+            border-left: 5px solid #159CF2;
+            border-radius: 20px;
+            background: linear-gradient(145deg, var(--ck-surface) 55%, color-mix(in srgb, #168FE8 5%, var(--ck-surface)) 100%);
+            box-shadow: 0 12px 26px rgba(38, 89, 151, .09);
+            transition: box-shadow 160ms ease, transform 160ms ease;
+        }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading--green) { border-left-color: #159CF2; }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading--purple) { border-left-color: #7567F8; }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading--orange) { border-left-color: #FF921F; }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading)::after {
+            position: absolute;
+            z-index: -1;
+            right: -3rem;
+            bottom: -4rem;
+            width: 13rem;
+            height: 8rem;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(94, 178, 255, .17), transparent 70%);
+            content: "";
+            pointer-events: none;
+        }
+        [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading):hover {
+            box-shadow: 0 16px 32px rgba(38, 89, 151, .14);
+            transform: translateY(-2px);
+        }
+        .ck-download-card-heading {
+            --ck-download-accent: #159CF2;
+            display: flex;
+            align-items: flex-start;
+            gap: .8rem;
+            margin-bottom: .85rem;
+        }
+        .ck-download-card-heading--green { --ck-download-accent: #078C6B; }
+        .ck-download-card-heading--purple { --ck-download-accent: #6958E8; }
+        .ck-download-card-heading--orange { --ck-download-accent: #E88716; }
+        .ck-download-icon {
+            display: flex;
+            flex: 0 0 3.35rem;
+            width: 3.35rem;
+            height: 3.35rem;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: color-mix(in srgb, var(--ck-download-accent) 11%, var(--ck-surface));
+            color: var(--ck-download-accent);
+        }
+        .ck-download-icon svg { width: 2.05rem; height: 2.05rem; }
+        .ck-download-card-copy { min-width: 0; padding-top: .05rem; }
+        .ck-download-card-title {
+            margin: 0 0 .35rem;
+            color: var(--ck-text);
+            font-size: 1.05rem;
+            font-weight: 790;
+            letter-spacing: -.025em;
+            line-height: 1.25;
+        }
+        .ck-download-card-title a { color: inherit; text-decoration: none; }
+        .ck-download-card-title a:hover { color: var(--ck-blue); }
+        .ck-download-card-description {
+            color: var(--ck-muted);
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+        [class*="st-key-sidebar_download_card_"] [data-testid="stDownloadButton"] button {
+            min-height: 3.05rem;
+            padding: .55rem .8rem;
+            border: 0;
+            border-radius: 13px;
+            background: linear-gradient(110deg, #168FE8, #123EAD);
+            box-shadow: 0 6px 14px rgba(18, 76, 173, .18);
+            color: #fff;
+            font-size: .95rem;
+            font-weight: 760;
+        }
+        [class*="st-key-sidebar_download_card_"] [data-testid="stDownloadButton"] button:hover {
+            background: linear-gradient(110deg, #087ED8, #0B328F);
+            border: 0;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        [class*="st-key-sidebar_download_card_"] [data-testid="stDownloadButton"] button:disabled {
+            box-shadow: none;
+            opacity: .55;
+        }
+        .ck-download-preview-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            margin-top: .8rem;
+            color: var(--ck-blue);
+            font-size: 1rem;
+            font-weight: 730;
+            text-decoration: underline;
+            text-underline-offset: .18em;
+        }
+        .ck-download-preview-link svg {
+            width: 1.3rem;
+            height: 1.3rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+        }
+        .ck-preview-arrow { font-size: 1.1em; text-decoration: none; }
+        [data-testid="stMain"] [data-testid="stExpander"] {
+            border-radius: 15px;
+            box-shadow: 0 7px 20px rgba(39, 75, 125, .06);
+        }
+        [data-testid="stMain"] [data-testid="stExpander"] summary {
+            min-height: 3rem;
+            padding: .75rem .95rem;
+            border-left: 5px solid #159CF2;
+            border-radius: 12px;
+            background: linear-gradient(100deg, color-mix(in srgb, #159CF2 12%, var(--ck-surface)), color-mix(in srgb, #159CF2 3%, var(--ck-surface)));
+            color: var(--ck-text);
+            font-size: 1.4rem !important;
+            font-weight: 820 !important;
+            letter-spacing: -.025em;
+            line-height: 1.3;
+        }
+        [data-testid="stMain"] [data-testid="stExpander"] summary :is(p, span) {
+            margin: 0;
+            color: inherit;
+            font-size: 1.4rem !important;
+            font-weight: 820 !important;
+            letter-spacing: inherit;
+            line-height: inherit;
+        }
+        [data-testid="stMain"] [id$="-preview"] {
+            scroll-margin-top: 5rem;
+        }
+        [data-testid="stMain"] [data-testid="stDataFrame"] {
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, var(--ck-blue) 12%, var(--ck-border));
+            border-radius: 14px;
+            box-shadow: 0 5px 14px rgba(39, 75, 125, .055);
+        }
+        :is(
+            .st-key-distribution_only_preview,
+            .st-key-invoice_only_preview,
+            .st-key-combined_results_preview,
+            .st-key-consumption_report_preview,
+            .st-key-fee_transfer_preview
+        ) {
+            box-sizing: border-box;
+            width: 100%;
+            margin: .55rem 0 1rem;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        .ck-preview-title {
+            margin: 0 0 .85rem;
+            padding: .75rem .95rem;
+            border-left: 5px solid #159CF2;
+            border-radius: 12px;
+            color: var(--ck-text);
+            background: linear-gradient(100deg, color-mix(in srgb, #159CF2 12%, var(--ck-surface)), color-mix(in srgb, #159CF2 3%, var(--ck-surface)));
+            font-size: 1.4rem;
+            font-weight: 820;
+            letter-spacing: -.025em;
+            line-height: 1.3;
+        }
+        .ck-preview-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid color-mix(in srgb, var(--ck-blue) 12%, var(--ck-border));
+            border-radius: 12px;
+            background: var(--ck-surface);
+        }
+        .ck-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--ck-text);
+        }
+        .ck-preview-table th,
+        .ck-preview-table td {
+            padding: .45rem .75rem;
+            border: 1px solid color-mix(in srgb, var(--ck-blue) 10%, var(--ck-border));
+            font-size: 1rem;
+            line-height: 1.4;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .ck-preview-table th {
+            background: color-mix(in srgb, var(--ck-blue) 7%, var(--ck-surface));
+            color: #102C5C;
+            font-size: 1.02rem;
+            font-weight: 820;
+            border-bottom: 2px solid color-mix(in srgb, var(--ck-blue) 24%, var(--ck-border));
+        }
+        .ck-preview-table td { font-weight: 500; }
+        .ck-preview-table tbody tr:nth-child(even) {
+            background: color-mix(in srgb, var(--ck-blue) 2.5%, var(--ck-surface));
+        }
+        :is(
+            .st-key-distribution_only_preview,
+            .st-key-invoice_only_preview,
+            .st-key-combined_results_preview,
+            .st-key-consumption_report_preview,
+            .st-key-fee_transfer_preview
+        ) [data-testid="stAlert"] {
+            margin: .55rem 0;
+            border-radius: 12px;
+        }
+        [data-testid="stSidebar"] {
+            position: relative;
+        }
+        [data-testid="stSidebar"] [data-testid="stImage"] {
+            display: flex;
+            width: 100%;
+            height: auto;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            overflow: visible;
+            margin: -1.1rem 0 3rem;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            transform: translateY(-.7rem);
+        }
+        [data-testid="stSidebar"] [data-testid="stImage"] img {
+            display: block;
+            width: 100% !important;
+            max-width: 180px;
+            height: auto !important;
+            object-fit: contain;
+            object-position: center;
+        }
+        [data-testid="stSidebar"]::after {
+            position: absolute;
+            z-index: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 8.5rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 150' preserveAspectRatio='none'%3E%3Cpath d='M0 48 C74 38 107 81 185 80 C265 79 327 42 420 49 L420 150 L0 150 Z' fill='%23BDEFC7' fill-opacity='.78'/%3E%3Cpath d='M0 82 C82 49 124 101 207 103 C287 105 338 65 420 69 L420 150 L0 150 Z' fill='%239CDEF3' fill-opacity='.82'/%3E%3Cpath d='M0 111 C92 83 133 117 224 121 C309 125 348 92 420 88 L420 150 L0 150 Z' fill='%23B8E8F7' fill-opacity='.72'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            background-size: 100% 100%;
+            content: "";
+            pointer-events: none;
+        }
+        [data-testid="stSidebar"] {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 72' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C82 20 122 48 205 34 C286 20 348 7 420 12 L420 72 L0 72 Z' fill='%2383D269' fill-opacity='.42'/%3E%3Cpath d='M0 32 C88 36 132 59 217 49 C302 39 354 22 420 23 L420 72 L0 72 Z' fill='%234CCEE6' fill-opacity='.36'/%3E%3Cpath d='M0 50 C89 44 142 67 229 65 C312 63 364 42 420 39 L420 72 L0 72 Z' fill='%23368CE1' fill-opacity='.30'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: left bottom !important;
+            background-size: 100% 3.2rem !important;
+        }
+        [data-testid="stSidebar"]::after {
+            display: none;
+            content: none;
+        }
+        [data-testid="stSidebar"] > div:first-child {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+        [data-testid="stSidebar"] [data-testid="stExpander"] {
+            border-radius: 15px;
+        }
+        [data-testid="stSidebar"] [data-testid="stExpander"] summary {
+            min-height: 3rem;
+            padding: .78rem 1rem;
+            color: var(--ck-text);
+            font-size: 1.18rem !important;
+            font-weight: 800 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stExpander"] summary p {
+            color: inherit;
+            font-size: 1.18rem !important;
+            font-weight: 800 !important;
+        }
+        [data-testid="stSidebar"] :is(
+            .st-key-select_distribution_folder,
+            .st-key-select_our_invoice_file,
+            .st-key-select_reconciliation_consumption_file,
+            .st-key-select_eno_file,
+            .st-key-select_ges_production_file,
+            .st-key-select_reconciliation_consumption_file_selected,
+            .st-key-select_eno_file_selected,
+            .st-key-select_ges_production_file_selected
+        ) div.stButton > button {
+            font-size: 1.08rem !important;
+            font-weight: 620 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button::after {
+            font-size: 1.08rem;
+            font-weight: 620;
+        }
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_distribution) .st-key-select_distribution_folder div.stButton > button,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-select_our_invoice_file div.stButton > button {
+            border-color: #83C392 !important;
+            background: #E2F2E5 !important;
+            color: #236B36 !important;
+            box-shadow: inset 0 0 0 1px rgba(40, 122, 61, .035) !important;
+        }
+        [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button,
+        [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button,
+        [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button {
+            border-color: #83C392 !important;
+            background: #E2F2E5 !important;
+            background-color: #E2F2E5 !important;
+            color: #236B36 !important;
+            box-shadow: inset 0 0 0 1px rgba(40, 122, 61, .035) !important;
+        }
+        [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button :is(span, p, svg),
+        [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button :is(span, p, svg),
+        [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button :is(span, p, svg) {
+            color: #236B36 !important;
+            fill: #236B36 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_distribution) .st-key-browser_upload_shell_distribution [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-browser_upload_shell_invoice [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_eno) .st-key-browser_upload_shell_eno [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation) .st-key-browser_upload_shell_reconciliation [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_ges_production) .st-key-browser_upload_shell_ges_production [data-testid="stFileUploaderDropzone"] {
+            border-color: #83C392 !important;
+            background: #E2F2E5 !important;
+            color: #236B36 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_distribution) .st-key-browser_upload_shell_distribution [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-browser_upload_shell_invoice [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_eno) .st-key-browser_upload_shell_eno [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation) .st-key-browser_upload_shell_reconciliation [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_ges_production) .st-key-browser_upload_shell_ges_production [data-testid="stFileUploaderDropzone"] button::after {
+            color: #236B36 !important;
+            font-weight: 720 !important;
+        }
+        [data-testid="stSidebar"] :is(
+            [class*="st-key-clear_upload_"] button,
+            button[class*="st-key-clear_upload_"]
+        ) {
+            box-sizing: border-box;
+            width: 1.8rem !important;
+            min-width: 1.8rem !important;
+            max-width: 1.8rem !important;
+            height: 1.8rem !important;
+            min-height: 1.8rem !important;
+            max-height: 1.8rem !important;
+            aspect-ratio: 1 / 1;
+            display: inline-flex !important;
+            align-items: center;
+            padding: 0 !important;
+            justify-content: center;
+            border: 1px solid var(--ck-border) !important;
+            border-radius: 50% !important;
+            background: var(--ck-surface) !important;
+            color: #536179 !important;
+            font-size: 1rem !important;
+            line-height: 1;
+            box-shadow: 0 2px 5px rgba(38, 52, 71, .045);
+        }
+        [data-testid="stSidebar"] :is(
+            [class*="st-key-clear_upload_"] button,
+            button[class*="st-key-clear_upload_"]
+        ):hover {
+            border-color: #D97474 !important;
+            background: #FFF1F1 !important;
+            color: #A33B3B !important;
+        }
+        [data-testid="stSidebar"] :is(
+            [class*="st-key-clear_upload_"] button,
+            button[class*="st-key-clear_upload_"]
+        ):focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--ck-blue) 28%, transparent);
+            outline-offset: 2px;
+        }
         @media (max-width: 760px) {
             [data-testid="stMainBlockContainer"] { padding: 1.35rem 1rem 2rem; }
             .ck-title { font-size: 1.6rem; }
             .ck-subtitle { font-size: .9rem; }
             .ck-card { min-height: 96px; padding: .85rem; }
+            .ck-card-icon { flex-basis: 2.5rem; width: 2.5rem; height: 2.5rem; }
             .ck-card-value { font-size: 1.35rem; }
+            [class*="st-key-sidebar_download_card_"]:has(.ck-download-card-heading) { padding: .85rem; }
+            .ck-download-icon { flex-basis: 2.8rem; width: 2.8rem; height: 2.8rem; }
+            .ck-download-icon svg { width: 1.75rem; height: 1.75rem; }
         }
         </style>
         """.replace("THEME_TOKENS", theme_tokens),
@@ -912,7 +1490,7 @@ def inject_corporate_css() -> None:
 
 
 def select_folder_via_dialog(dialog_title: str) -> str | None:
-    """Yerel Windows klasör seçicisini aç; başarısızsa metin girişi kullanılır."""
+    """Open the local Windows folder picker and return the selected path."""
     dialog_root = None
     try:
         import tkinter as tk
@@ -1062,7 +1640,7 @@ def format_dataframe_for_ui(source_df: pd.DataFrame) -> pd.DataFrame:
 
     for column in display_df.columns:
         normalized_column = normalize_column_key(column)
-        if normalized_column == "etsokodu":
+        if normalized_column in {"etsokodu", "etso"}:
             display_df[column] = display_df[column].map(mask_etso)
             continue
 
@@ -1088,6 +1666,57 @@ def format_dataframe_for_ui(source_df: pd.DataFrame) -> pd.DataFrame:
             )
 
     return display_df
+
+
+def style_preview_dataframe(source_df: pd.DataFrame) -> Any:
+    """Apply CK blue headers and restrained zebra rows to preview grids."""
+    row_styles = pd.DataFrame(
+        [
+            [
+                "background-color: #F1F5FC" if row_index % 2 else "background-color: #FFFFFF"
+                for _ in source_df.columns
+            ]
+            for row_index in range(len(source_df))
+        ],
+        index=source_df.index,
+        columns=source_df.columns,
+    )
+    styled = source_df.style.apply(lambda _frame: row_styles, axis=None)
+    if len(source_df.columns):
+        styled = styled.apply_index(
+            lambda labels: [
+                "background-color: #E8F0FC; color: #102C5C; font-weight: 850; "
+                "font-size: 1rem; border-bottom: 2px solid #B7CBEA"
+                for _ in labels
+            ],
+            axis="columns",
+        )
+    return styled.set_properties(
+        **{
+            "color": "#263A55",
+            "font-weight": "500",
+        }
+    )
+
+
+def render_html_preview_table(source_df: pd.DataFrame) -> str:
+    """Render a compact, content-sized table with readable headers."""
+    header_cells = "".join(
+        f"<th scope=\"col\">{html.escape(str(column), quote=True)}</th>"
+        for column in source_df.columns
+    )
+    body_rows = []
+    for row in source_df.itertuples(index=False, name=None):
+        cells = "".join(
+            f"<td>{html.escape('' if is_blank(value) else str(value), quote=True)}</td>"
+            for value in row
+        )
+        body_rows.append(f"<tr>{cells}</tr>")
+    return (
+        '<div class="ck-preview-table-wrap"><table class="ck-preview-table">'
+        f"<thead><tr>{header_cells}</tr></thead>"
+        f"<tbody>{''.join(body_rows)}</tbody></table></div>"
+    )
 
 
 def percentile_90(values: Iterable[float]) -> float:
@@ -1252,6 +1881,7 @@ def initialize_session_state() -> None:
         "output_bytes": None,
         "invoice_sources": [],
         "subscription_group_mismatches": [],
+        "subscription_group_mismatch_report_bytes": None,
         "tariff_group_mismatches": [],
         "fee_difference_transfer_bytes": None,
         "fee_difference_transfer_signature": None,
@@ -1264,6 +1894,9 @@ def initialize_session_state() -> None:
         "consumption_report_signature": None,
         "consumption_report_bytes": None,
         "consumption_report_error": None,
+        "distribution_missing_confirmed_invoice_report_bytes": None,
+        "ours_reconciliation_consumption_report_bytes": None,
+        "distribution_reconciliation_consumption_report_bytes": None,
         "processing_logs": [],
         "analysis_signature": None,
 
@@ -1323,6 +1956,7 @@ def clear_analysis_state() -> None:
     st.session_state["output_bytes"] = None
     st.session_state["invoice_sources"] = []
     st.session_state["subscription_group_mismatches"] = []
+    st.session_state["subscription_group_mismatch_report_bytes"] = None
     st.session_state["tariff_group_mismatches"] = []
     st.session_state["fee_difference_transfer_bytes"] = None
     st.session_state["fee_difference_transfer_signature"] = None
@@ -1335,6 +1969,9 @@ def clear_analysis_state() -> None:
     st.session_state["consumption_report_signature"] = None
     st.session_state["consumption_report_bytes"] = None
     st.session_state["consumption_report_error"] = None
+    st.session_state["distribution_missing_confirmed_invoice_report_bytes"] = None
+    st.session_state["ours_reconciliation_consumption_report_bytes"] = None
+    st.session_state["distribution_reconciliation_consumption_report_bytes"] = None
     st.session_state["processing_logs"] = []
     st.session_state["analysis_signature"] = None
 
@@ -2273,8 +2910,12 @@ def beautify_output_worksheets(
     alternate_fill = PatternFill(fill_type="solid", fgColor="F3F6FA")
     body_border = Border(bottom=Side(style="thin", color="D9E1F2"))
     column_separator = Side(style="thin", color="E1E6EE")
-    numeric_format = '#,##0.00;[Red]-#,##0.00;"-"'
-    numeric_header_terms = ("tl", "kwh", "kw", "bedel", "tuketim", "matrah", "toplam", "fark", "tutar", "kdv")
+    numeric_format = '#,##0.00;[Red]-#,##0.00;0.00'
+    numeric_header_terms = (
+        "tl", "kwh", "kw", "guc", "carpan", "bedel", "tuketim",
+        "matrah", "toplam", "fark", "tutar", "kdv", "kalem",
+        "demant", "gunsayi", "okumadetayi", "feb", "fonu", "kaybi",
+    )
     separator_borders: dict[int, Any] = {}
     alignment_cache: dict[tuple[int, bool], Any] = {}
     transformed_styles: dict[tuple[int, str, bool, bool], Any] = {}
@@ -2360,7 +3001,10 @@ def beautify_output_worksheets(
         for column_index in range(1, max_column + 1):
             header_value = worksheet.cell(1, column_index).value
             header_key = _normalize_tariff_lookup_key(header_value) if header_value is not None else ""
-            is_numeric_column = any(term in header_key for term in numeric_header_terms)
+            is_numeric_column = (
+                "oran" not in header_key
+                and any(term in header_key for term in numeric_header_terms)
+            )
             if is_numeric_column:
                 numeric_columns.add(column_index)
             column_letter = get_column_letter(column_index)
@@ -2403,7 +3047,7 @@ def beautify_output_worksheets(
                             )
                             alignment_cache[alignment_key] = alignment
                         style_template.alignment = alignment
-                        if is_numeric_column and style_template.number_format == "General":
+                        if is_numeric_column:
                             style_template.number_format = numeric_format
                         if is_alternate_row and style_template.fill.fill_type is None:
                             style_template.fill = alternate_fill
@@ -2777,6 +3421,12 @@ def append_selected_invoice_file(
                 if source.get("invoice_format") == "region_summary"
                 and source.get("comparison_sheet_name")
             }
+            category_sync_stats = sync_sakarya_distribution_categories_from_region_summaries(
+                report_workbook,
+                region_summary_sheet_names,
+            )
+            if imported_sheets:
+                imported_sheets[0].update(category_sync_stats)
             reconciliation_stats = add_invoice_distribution_comparison_worksheet(
                 report_workbook,
                 comparison_sheet_names,
@@ -5013,7 +5663,7 @@ def build_ges_consumption_difference_report(rows: list[dict[str, Any]]) -> bytes
     return buffer.getvalue()
 
 
-def render_ges_consumption_difference_report_area(
+def prepare_ges_consumption_difference_report(
     raw_df: pd.DataFrame,
     output_bytes: bytes | None,
     invoice_sources: list[dict[str, Any]],
@@ -5047,7 +5697,7 @@ def render_ges_consumption_difference_report_area(
         and not st.session_state.get("consumption_report_error")
     ):
         try:
-            with st.spinner("T\u00fcketim kar\u015f\u0131la\u015ft\u0131rma Excel'i haz\u0131rlan\u0131yor..."):
+            with st.spinner("Ana analiz tamamland\u0131; ek t\u00fcketim indirme raporu haz\u0131rlan\u0131yor..."):
                 report_bytes, report_sources, report_errors, _ = prepare_invoice_report_workbook(
                     output_bytes,
                     invoice_file=invoice_file,
@@ -5128,30 +5778,6 @@ def render_ges_consumption_difference_report_area(
             st.session_state["consumption_report_bytes"] = None
             st.session_state["consumption_report_error"] = str(error)
 
-    error_message = st.session_state.get("consumption_report_error")
-    report_bytes = st.session_state.get("consumption_report_bytes")
-    with st.container(key="consumption_comparison_card"):
-        title_column, action_column = st.columns([2.2, 1], gap="large", vertical_alignment="center")
-        with title_column:
-            st.markdown("#### \U0001f4ca Da\u011f\u0131t\u0131m Uzla\u015ft\u0131rma T\u00fcketim Kar\u015f\u0131la\u015ft\u0131rmas\u0131")
-            st.caption(
-                "T\u00fcketim kar\u015f\u0131la\u015ft\u0131rma Excel'i analiz tamamlan\u0131rken haz\u0131rlan\u0131r. "
-                "GES dosyas\u0131 iste\u011fe ba\u011fl\u0131d\u0131r; se\u00e7ilmezse GES miktar\u0131 0 al\u0131n\u0131r. "
-                "Uzla\u015ft\u0131rma - Da\u011f\u0131t\u0131m fark\u0131 hesaplan\u0131r; Kalan Fark bu de\u011ferden GES \u00fcretimi \u00e7\u0131kar\u0131larak bulunur."
-            )
-            if error_message:
-                st.error(f"T\u00fcketim kar\u015f\u0131la\u015ft\u0131rmas\u0131 haz\u0131rlanamad\u0131: {error_message}")
-        with action_column:
-            if report_bytes:
-                st.download_button(
-                    "T\u00fcketim Excel'ini \u0130ndir",
-                    data=report_bytes,
-                    file_name="ETSO_Tuketim_Karsilastirmasi.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="download_ges_consumption_difference_report",
-                    width="stretch",
-                    on_click="ignore",
-                )
 
 
 def render_reconciliation_difference_report_area(
@@ -5170,37 +5796,19 @@ def render_reconciliation_difference_report_area(
 
     ours_rows = source.get("our_vs_reconciliation_difference_rows", [])
     distribution_rows = source.get("distribution_vs_reconciliation_difference_rows", [])
-    st.markdown("#### Uzlaştırma Tüketim Fark Raporları")
-    st.caption("Raporlar yalnızca tüketim farkı bulunan ETSO kayıtlarını içerir.")
-    ours_column, distribution_column = st.columns(2, gap="medium")
-    with ours_column:
-        st.download_button(
-            f"Bizim Kestiğimiz - Uzlaştırma ({format_turkish_integer(len(ours_rows))} ETSO)",
-            data=build_reconciliation_consumption_report(ours_rows, "ours") if ours_rows else b"",
-            file_name="Bizim Kestigimiz - Uzlastirma Tuketim Farklari.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="download_ours_reconciliation_consumption_report",
-            width="stretch",
-            disabled=not ours_rows,
-            on_click="ignore",
-        )
-    with distribution_column:
-        st.download_button(
-            f"Dağıtım - Uzlaştırma ({format_turkish_integer(len(distribution_rows))} ETSO)",
-            data=build_reconciliation_consumption_report(distribution_rows, "distribution")
-            if distribution_rows else b"",
-            file_name="Dagitim - Uzlastirma Tuketim Farklari.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="download_distribution_reconciliation_consumption_report",
-            width="stretch",
-            disabled=not distribution_rows,
-            on_click="ignore",
-        )
+    st.session_state["ours_reconciliation_consumption_report_bytes"] = (
+        build_reconciliation_consumption_report(ours_rows, "ours") if ours_rows else None
+    )
+    st.session_state["distribution_reconciliation_consumption_report_bytes"] = (
+        build_reconciliation_consumption_report(distribution_rows, "distribution")
+        if distribution_rows else None
+    )
+    st.markdown("#### Uzla\u015ft\u0131rma T\u00fcketim Fark Raporlar\u0131")
+    st.caption("Raporlar yaln\u0131zca t\u00fcketim fark\u0131 bulunan ETSO kay\u0131tlar\u0131n\u0131 i\u00e7erir.")
     if not ours_rows and not distribution_rows:
-        st.info("Uzlaştırma tüketimiyle farkı bulunan ETSO kaydı yok.")
+        st.info("Uzla\u015ft\u0131rma t\u00fcketimiyle fark\u0131 bulunan ETSO kayd\u0131 yok.")
 
-
-def render_fee_difference_transfer_area(
+def prepare_fee_difference_transfer_report(
     output_bytes: bytes | None,
     invoice_sources: list[dict[str, Any]],
     *,
@@ -5241,7 +5849,7 @@ def render_fee_difference_transfer_area(
         and not st.session_state.get("fee_difference_transfer_error")
     ):
         try:
-            with st.spinner("Di\u011fer bedeller tablosu haz\u0131rlan\u0131yor..."):
+            with st.spinner("Ana analiz tamamland\u0131; ek bedel indirme tablosu haz\u0131rlan\u0131yor..."):
                 report_bytes, report_sources, report_errors, report_signature = (
                     prepare_invoice_report_workbook(
                         output_bytes,
@@ -5274,37 +5882,53 @@ def render_fee_difference_transfer_area(
                 f"Ek kalem bedel aktar\u0131m\u0131 haz\u0131rlanamad\u0131: {type(error).__name__}: {error}"
             )
 
-    transfer_error = st.session_state.get("fee_difference_transfer_error")
-    transfer_bytes = st.session_state.get("fee_difference_transfer_bytes")
-    transfer_stats = st.session_state.get("fee_difference_transfer_stats") or {}
-    exported_rows = int(transfer_stats.get("exported_rows", 0))
-    skipped_missing_meter_id = int(transfer_stats.get("skipped_missing_meter_id", 0))
-    with st.container(key="other_fee_transfer_card"):
-        title_column, action_column = st.columns([2.2, 1], gap="large", vertical_alignment="center")
-        with title_column:
-            st.markdown("#### \U0001f4c4 Di\u011fer Bedel Tablosu")
-            st.caption("Bu tablo, bir sonraki fatura i\u00e7in sisteme at\u0131lacak de\u011ferleri g\u00f6sterir.")
-            if preparation_message:
-                st.info(preparation_message)
-            if transfer_error:
-                st.warning(transfer_error)
-            elif transfer_bytes and exported_rows == 0:
-                st.info("Aktar\u0131m kurallar\u0131na uyan ve Saya\u00e7 ID bilgisi bulunan bedel fark\u0131 yok.")
-            if transfer_bytes and skipped_missing_meter_id:
-                st.warning(
-                    f"{format_turkish_integer(skipped_missing_meter_id)} kay\u0131t Saya\u00e7 ID bulunmad\u0131\u011f\u0131 i\u00e7in atland\u0131."
-                )
-        with action_column:
-            if transfer_bytes and not transfer_error:
-                st.download_button(
-                    f"De\u011ferleri \u0130ndir ({format_turkish_integer(exported_rows)} sat\u0131r)",
-                    data=transfer_bytes,
-                    file_name="FaturaDigerEkKalemBedelAktarim.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="fee_difference_transfer_download",
-                    width="stretch",
-                    on_click="ignore",
-                )
+
+
+def build_subscription_group_mismatch_report(rows: list[dict[str, Any]]) -> bytes:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    headers = [
+        "ETSO",
+        "Da\u011f\u0131t\u0131m \u015eirketi",
+        "M\u00fc\u015fteri",
+        "Bizim Kesti\u011fimiz Abone Grubu",
+        "Da\u011f\u0131t\u0131m\u0131n Kesti\u011fi Abone Grubu",
+    ]
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Abone Grubu Farklar\u0131"
+    header_fill = PatternFill(fill_type="solid", fgColor="305496")
+    header_font = Font(bold=True, color="FFFFFF")
+    bottom_border = Border(bottom=Side(style="thin", color="D9E1F2"))
+    for column, header in enumerate(headers, start=1):
+        cell = worksheet.cell(1, column, header)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    for row_index, row in enumerate(rows, start=2):
+        row_values = list(row.values())
+        for column, header in enumerate(headers, start=1):
+            # Mismatch rows are emitted in the same order as the report columns.
+            # Read by position so legacy mojibake dictionary keys still export correctly.
+            value = row_values[column - 1] if column <= len(row_values) else None
+            cell = worksheet.cell(row_index, column)
+            if header == "ETSO" and value not in (None, ""):
+                value = str(value).strip()
+                cell.number_format = "@"
+            cell.value = value if value not in (None, "") else "-"
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+            cell.border = bottom_border
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(1, len(rows) + 1)}"
+    worksheet.row_dimensions[1].height = 34
+    for column, width in enumerate([22, 26, 42, 30, 34], start=1):
+        worksheet.column_dimensions[get_column_letter(column)].width = width
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    workbook.close()
+    return buffer.getvalue()
 
 
 def build_distribution_missing_confirmed_invoice_report(rows: list[dict[str, Any]]) -> bytes:
@@ -5355,6 +5979,145 @@ def build_distribution_missing_confirmed_invoice_report(rows: list[dict[str, Any
     workbook.save(buffer)
     workbook.close()
     return buffer.getvalue()
+
+
+def sync_sakarya_distribution_categories_from_region_summaries(
+    report_workbook: Any,
+    region_summary_sheet_names: set[str] | None = None,
+) -> dict[str, int]:
+    """Use the mapped region-summary categories for Sakarya detail rows."""
+    region_summary_sheet_names = region_summary_sheet_names or set()
+    detail_sheet = next(
+        (
+            sheet for sheet in report_workbook.worksheets
+            if _normalize_tariff_lookup_key(sheet.title)
+            == _normalize_tariff_lookup_key("Dağıtımın Kestiği")
+        ),
+        None,
+    )
+    if detail_sheet is None or not region_summary_sheet_names:
+        return {
+            "sakarya_category_source_records": 0,
+            "sakarya_category_rows_updated": 0,
+            "sakarya_tariff_values_updated": 0,
+            "sakarya_connection_values_updated": 0,
+        }
+
+    def header_columns(worksheet: Any) -> dict[str, int]:
+        columns: dict[str, int] = {}
+        for cell in worksheet[1]:
+            if cell.value is not None:
+                columns.setdefault(_normalize_tariff_lookup_key(cell.value), cell.column)
+        return columns
+
+    def find_column(columns: dict[str, int], *aliases: str) -> int | None:
+        return next(
+            (
+                columns[_normalize_tariff_lookup_key(alias)]
+                for alias in aliases
+                if _normalize_tariff_lookup_key(alias) in columns
+            ),
+            None,
+        )
+
+    source_categories: dict[str, tuple[Any, Any]] = {}
+    conflicting_keys: set[str] = set()
+    for sheet_name in sorted(region_summary_sheet_names, key=str.casefold):
+        if sheet_name not in report_workbook.sheetnames:
+            continue
+        source_sheet = report_workbook[sheet_name]
+        columns = header_columns(source_sheet)
+        company_column = find_column(columns, "Dağıtım Şirketi", "Dağıtım Bölgesi")
+        etso_column = find_column(columns, "ETSO", "ETSO Kodu", "Etso")
+        tariff_column = find_column(columns, "Tarife Grubu")
+        connection_column = find_column(columns, "Bağlantı Tipi", "AG OG")
+        if None in (etso_column, tariff_column, connection_column):
+            continue
+
+        for row_index in range(2, source_sheet.max_row + 1):
+            company = (
+                source_sheet.cell(row_index, company_column).value
+                if company_column is not None else None
+            )
+            if (
+                company is not None
+                and str(company).strip()
+                and _normalize_tariff_lookup_key(company)
+                != _normalize_tariff_lookup_key("Sakarya EDAŞ")
+            ):
+                continue
+            key = reconciliation_etso_key(source_sheet.cell(row_index, etso_column).value)
+            if not key:
+                continue
+            tariff = source_sheet.cell(row_index, tariff_column).value
+            connection = source_sheet.cell(row_index, connection_column).value
+            normalized_tariff = _normalize_tariff_lookup_key(tariff)
+            normalized_connection = _normalize_tariff_lookup_key(connection)
+            tariff = None if normalized_tariff in {"", "-", "bos", "nan"} else tariff
+            connection = (
+                str(connection).strip().upper()
+                if normalized_connection in {"ag", "og"}
+                else None
+            )
+            if tariff is None and connection is None:
+                continue
+            values = (tariff, connection)
+            existing = source_categories.get(key)
+            if existing is not None and existing != values:
+                conflicting_keys.add(key)
+            else:
+                source_categories[key] = values
+
+    for key in conflicting_keys:
+        source_categories.pop(key, None)
+
+    detail_columns = header_columns(detail_sheet)
+    company_column = find_column(detail_columns, "Dağıtım Bölgesi", "Dağıtım Şirketi")
+    etso_column = find_column(detail_columns, "ETSO Kodu", "ETSO", "Etso")
+    tariff_column = find_column(detail_columns, "Tarife Grubu")
+    connection_column = find_column(detail_columns, "AG OG", "Bağlantı Tipi")
+    if None in (company_column, etso_column, tariff_column, connection_column):
+        return {
+            "sakarya_category_source_records": len(source_categories),
+            "sakarya_category_rows_updated": 0,
+            "sakarya_tariff_values_updated": 0,
+            "sakarya_connection_values_updated": 0,
+        }
+
+    updated_rows = 0
+    tariff_updates = 0
+    connection_updates = 0
+    for row_index in range(2, detail_sheet.max_row + 1):
+        company = detail_sheet.cell(row_index, company_column).value
+        if _normalize_tariff_lookup_key(company) != _normalize_tariff_lookup_key("Sakarya EDAŞ"):
+            continue
+        key = reconciliation_etso_key(detail_sheet.cell(row_index, etso_column).value)
+        values = source_categories.get(key)
+        if values is None:
+            continue
+        tariff, connection = values
+        row_updated = False
+        if tariff is not None:
+            cell = detail_sheet.cell(row_index, tariff_column)
+            if cell.value != tariff:
+                cell.value = tariff
+                tariff_updates += 1
+                row_updated = True
+        if connection is not None:
+            cell = detail_sheet.cell(row_index, connection_column)
+            if cell.value != connection:
+                cell.value = connection
+                connection_updates += 1
+                row_updated = True
+        if row_updated:
+            updated_rows += 1
+
+    return {
+        "sakarya_category_source_records": len(source_categories),
+        "sakarya_category_rows_updated": updated_rows,
+        "sakarya_tariff_values_updated": tariff_updates,
+        "sakarya_connection_values_updated": connection_updates,
+    }
 
 
 def add_invoice_distribution_comparison_worksheet(
@@ -7217,12 +7980,47 @@ def add_summary_worksheet(output_bytes: bytes, records: list[dict[str, Any]]) ->
     return result_buffer.getvalue()
 
 
-def render_metric_card(container: Any, label: str, value: str) -> None:
+def render_metric_card(
+    container: Any,
+    label: str,
+    value: str,
+    *,
+    icon: str = "\U0001F4CA",
+    tone: str = "blue",
+) -> None:
+    allowed_tones = {"blue", "purple", "green", "orange"}
+    card_tone = tone if tone in allowed_tones else "blue"
+    icon_shapes = {
+        "bars": (
+            '<rect x="4" y="12" width="4" height="9" rx="1" fill="currentColor" opacity=".62"/>'
+            '<rect x="10" y="7" width="4" height="14" rx="1" fill="currentColor" opacity=".82"/>'
+            '<rect x="16" y="3" width="4" height="18" rx="1" fill="currentColor"/>'
+        ),
+        "pin": (
+            '<path d="M12 22s-7-6-7-12a7 7 0 1 1 14 0c0 6-7 12-7 12Z" fill="currentColor"/>'
+            '<circle cx="12" cy="10" r="2.5" fill="var(--ck-surface)"/>'
+        ),
+        "shield": (
+            '<path d="M12 2.8 20 6v5.4c0 5-3.2 8.2-8 10.1-4.8-1.9-8-5.1-8-10.1V6l8-3.2Z" '
+            'fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.5"/>'
+            '<path d="m8.2 12.1 2.4 2.4 5.2-5.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>'
+        ),
+        "boxes": (
+            '<path d="M12 10v3M7 13h10M7 13v2m10-2v2" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+            '<rect x="9" y="3" width="6" height="6" rx="1.3" fill="currentColor"/>'
+            '<rect x="3" y="15" width="7" height="6" rx="1.3" fill="currentColor" opacity=".78"/>'
+            '<rect x="14" y="15" width="7" height="6" rx="1.3" fill="currentColor"/>'
+        ),
+    }
+    icon_svg = f'<svg viewBox="0 0 24 24" aria-hidden="true">{icon_shapes.get(icon, icon_shapes["bars"])}</svg>'
     container.markdown(
         f"""
-        <div class="ck-card">
-            <div class="ck-card-label">{label}</div>
-            <div class="ck-card-value">{value}</div>
+        <div class="ck-card ck-card--{card_tone}">
+            <div class="ck-card-icon ck-card-icon--{card_tone}" aria-hidden="true">{icon_svg}</div>
+            <div class="ck-card-content">
+                <div class="ck-card-label">{label}</div>
+                <div class="ck-card-value">{value}</div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -7331,7 +8129,6 @@ def synchronize_browser_excel_upload(
 def clear_upload_selection(
     selected_key: str,
     category: str | None,
-    manual_key: str | None,
     browser_upload: bool,
     reset_to_default: bool,
     forget_system_usage_preference: bool,
@@ -7350,8 +8147,6 @@ def clear_upload_selection(
 
     selected_value = str(SYSTEM_USAGE_FILE_DEFAULT) if reset_to_default else ""
     st.session_state[selected_key] = selected_value
-    if manual_key:
-        st.session_state[manual_key] = selected_value
     if forget_system_usage_preference:
         save_system_usage_file_selection("")
     if category == "distribution":
@@ -7367,7 +8162,6 @@ def render_upload_clear_button(
     selected: bool,
     selected_key: str,
     category: str | None = None,
-    manual_key: str | None = None,
     browser_upload: bool = False,
     reset_to_default: bool = False,
     forget_system_usage_preference: bool = False,
@@ -7383,7 +8177,6 @@ def render_upload_clear_button(
             args=(
                 selected_key,
                 category,
-                manual_key,
                 browser_upload,
                 reset_to_default,
                 forget_system_usage_preference,
@@ -7448,7 +8241,7 @@ def render_browser_excel_picker(
 def render_browser_sidebar_inputs() -> tuple[str, str, str]:
     generation = st.session_state.get("_upload_generation_distribution", 0)
     widget_key = f"browser_upload_distribution_{generation}"
-    upload_column, clear_column = st.sidebar.columns(
+    upload_column, clear_column = st.columns(
         [9, 1],
         gap="small",
         vertical_alignment="center",
@@ -7476,11 +8269,10 @@ def render_browser_sidebar_inputs() -> tuple[str, str, str]:
         selected=bool(root_folder),
         selected_key="selected_root_folder",
         category="distribution",
-        manual_key="manual_selected_root_folder",
         browser_upload=True,
     )
     if error_message := st.session_state.get("_upload_error_distribution"):
-        st.sidebar.error(error_message)
+        st.error(error_message)
     if root_folder and uploaded_files:
         first_name = uploaded_files[0].name.replace("\\", "/")
         st.session_state["browser_distribution_label"] = Path(first_name).stem
@@ -7491,7 +8283,7 @@ def render_browser_sidebar_inputs() -> tuple[str, str, str]:
         "📄 Kesilen Faturalar",
         category="invoice",
         selected_key="selected_invoice_file",
-        container=st.sidebar,
+        container=st,
         file_types=["xlsx", "xlsm", "xls", "csv"],
         invalidate_analysis=False,
     )
@@ -7499,7 +8291,7 @@ def render_browser_sidebar_inputs() -> tuple[str, str, str]:
         "📄 Kesin Liste",
         category="eno",
         selected_key="selected_eno_file",
-        container=st.sidebar,
+        container=st,
         file_types=["xlsx", "xlsm", "xls", "csv"],
         help="Sayaç ID → EIC ve müşteri eşleştirmesi için Excel veya CSV dosyasını seçin.",
     )
@@ -7510,7 +8302,7 @@ def render_browser_sidebar_inputs() -> tuple[str, str, str]:
 
 def render_native_sidebar_inputs() -> tuple[str, str, str]:
     root_folder = st.session_state.get("selected_root_folder", "").strip()
-    folder_button, folder_status = st.sidebar.columns([9, 1], gap="small", vertical_alignment="center")
+    folder_button, folder_status = st.columns([9, 1], gap="small", vertical_alignment="center")
     with folder_button:
         select_folder = st.button(
             "📁 Dağıtım Şirketi SKF",
@@ -7523,7 +8315,6 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
             key="clear_upload_distribution",
             selected=bool(root_folder),
             selected_key="selected_root_folder",
-            manual_key="manual_selected_root_folder",
         )
 
     if select_folder:
@@ -7533,12 +8324,11 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
         if selected_folder:
             clear_analysis_state()
             st.session_state["selected_root_folder"] = selected_folder
-            st.session_state["manual_selected_root_folder"] = selected_folder
             st.rerun()
         else:
-            st.sidebar.info("Klasör seçilmedi veya pencere açılamadı. Dosya yollarını elle girebilirsiniz.")
+            st.info("Klasör seçilmedi.")
 
-    invoice_button, invoice_status = st.sidebar.columns([9, 1], gap="small", vertical_alignment="center")
+    invoice_button, invoice_status = st.columns([9, 1], gap="small", vertical_alignment="center")
     with invoice_button:
         select_invoice = st.button(
             "📄 Kesilen Faturalar",
@@ -7552,7 +8342,6 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
             key="clear_upload_invoice",
             selected=bool(invoice_file),
             selected_key="selected_invoice_file",
-            manual_key="manual_selected_invoice_file",
         )
 
     if select_invoice:
@@ -7562,18 +8351,17 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
         )
         if selected_file:
             st.session_state["selected_invoice_file"] = selected_file
-            st.session_state["manual_selected_invoice_file"] = selected_file
             st.rerun()
         else:
-            st.sidebar.info("Excel dosyası seçilmedi veya dosya penceresi açılamadı. Dosya yolunu aşağıya yazabilirsiniz.")
+            st.info("Dosya seçilmedi.")
 
     selected_eno_file = st.session_state.get("selected_eno_file", "")
-    eno_button, eno_status = st.sidebar.columns([9, 1], gap="small", vertical_alignment="center")
+    eno_button, eno_status = st.columns([9, 1], gap="small", vertical_alignment="center")
     with eno_button:
         select_eno = st.button(
             "📄 Kesin Liste",
             width="stretch",
-            key="select_eno_file",
+            key="select_eno_file_selected" if selected_eno_file else "select_eno_file",
             help="Sayaç ID → EIC ve müşteri eşleştirmesi için Kesin Liste Excel dosyasını seçin.",
         )
     with eno_status:
@@ -7582,7 +8370,6 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
             key="clear_upload_eno",
             selected=bool(selected_eno_file),
             selected_key="selected_eno_file",
-            manual_key="manual_selected_eno_file",
         )
     render_reconciliation_consumption_file_picker()
     render_ges_production_file_picker()
@@ -7594,53 +8381,15 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
         )
         if new_eno_file:
             if Path(new_eno_file).suffix.casefold() not in {".xlsx", ".xlsm", ".xls", ".csv"}:
-                st.sidebar.error("L\u00fctfen bir Excel veya CSV dosyas\u0131 se\u00e7in.")
+                st.error("L\u00fctfen bir Excel veya CSV dosyas\u0131 se\u00e7in.")
             else:
                 st.session_state["selected_eno_file"] = new_eno_file
-                st.session_state["manual_selected_eno_file"] = new_eno_file
                 if new_eno_file != selected_eno_file:
                     clear_analysis_state()
                 st.rerun()
         else:
-            st.sidebar.info("Kesin Liste dosyası seçilmedi veya dosya penceresi açılamadı.")
+            st.info("Kesin Liste dosyası seçilmedi veya dosya penceresi açılamadı.")
 
-    for selected_key, manual_key in (
-        ("selected_root_folder", "manual_selected_root_folder"),
-        ("selected_invoice_file", "manual_selected_invoice_file"),
-        ("selected_eno_file", "manual_selected_eno_file"),
-    ):
-        if manual_key not in st.session_state:
-            st.session_state[manual_key] = st.session_state.get(selected_key, "")
-
-    with st.sidebar.expander("Dosya yollarını elle gir (isteğe bağlı)", expanded=False):
-        st.caption("Dosya seçme penceresi çalışmıyorsa yolları buradan girebilirsiniz.")
-        root_folder = st.text_input(
-            "Dağıtım Şirketi SKF klasör yolu",
-            key="manual_selected_root_folder",
-            type="password",
-            placeholder="",
-        ).strip()
-        invoice_file = st.text_input(
-            f"{INVOICE_UPLOAD_LABEL} Excel veya CSV dosyas\u0131",
-            key="manual_selected_invoice_file",
-            type="password",
-            placeholder="",
-        ).strip()
-        selected_eno_file = st.text_input(
-            "Kesin Liste Excel veya CSV dosyas\u0131n\u0131 se\u00e7in",
-            key="manual_selected_eno_file",
-            type="password",
-            placeholder="",
-            help="Boş bırakılırsa seçilen SKF ana klasöründe ve alt klasörlerinde aranır.",
-        ).strip()
-    if (
-        root_folder != st.session_state.get("selected_root_folder", "")
-        or selected_eno_file != st.session_state.get("selected_eno_file", "")
-    ):
-        clear_analysis_state()
-    st.session_state["selected_root_folder"] = root_folder
-    st.session_state["selected_invoice_file"] = invoice_file
-    st.session_state["selected_eno_file"] = selected_eno_file
     return root_folder, invoice_file, selected_eno_file
 
 
@@ -7654,13 +8403,13 @@ def render_ges_production_file_picker() -> None:
             "GES Üretimi",
             category="ges_production",
             selected_key="selected_ges_production_file",
-            container=st.sidebar,
+            container=st,
             help=help_text,
             file_types=["xlsx", "csv"],
             invalidate_analysis=False,
         )
     else:
-        button_column, status_column = st.sidebar.columns(
+        button_column, status_column = st.columns(
             [9, 1],
             gap="small",
             vertical_alignment="center",
@@ -7668,7 +8417,11 @@ def render_ges_production_file_picker() -> None:
         with button_column:
             select_file = st.button(
                 "GES Üretimi",
-                key="select_ges_production_file",
+                key=(
+                    "select_ges_production_file_selected"
+                    if selected_file
+                    else "select_ges_production_file"
+                ),
                 help=help_text,
                 width="stretch",
             )
@@ -7689,106 +8442,124 @@ def render_ges_production_file_picker() -> None:
             )
             if new_file:
                 if Path(new_file).suffix.casefold() not in {".xlsx", ".csv"}:
-                    st.sidebar.error("GES \u00dcretimi i\u00e7in .xlsx veya .csv bi\u00e7iminde bir dosya se\u00e7in.")
+                    st.error("GES \u00dcretimi i\u00e7in .xlsx veya .csv bi\u00e7iminde bir dosya se\u00e7in.")
                 else:
                     st.session_state["selected_ges_production_file"] = new_file
                     st.rerun()
             else:
-                st.sidebar.info("GES Üretimi dosyası seçilmedi veya pencere açılamadı.")
+                st.info("GES Üretimi dosyası seçilmedi veya pencere açılamadı.")
 
         selected_file = str(
             st.session_state.get("selected_ges_production_file", "")
         ).strip()
         if selected_file and not os.path.isfile(selected_file):
-            st.sidebar.warning("Seçilen GES Üretimi dosyası bulunamadı; dosyayı yeniden seçin.")
+            st.warning("Seçilen GES Üretimi dosyası bulunamadı; dosyayı yeniden seçin.")
 
 def render_sidebar() -> tuple[str, str, str | None, bool]:
-    logo_path = BASE_DIR / "CK_Enerji_-_Yatay.png"
+    logo_path = BASE_DIR / "CK_Enerji_-_Yatay_Cropped.png"
+    if not logo_path.exists():
+        logo_path = BASE_DIR / "CK_Enerji_-_Yatay.png"
     if logo_path.exists():
-        st.sidebar.image(logo_path.read_bytes(), width="stretch")
-    st.sidebar.subheader("📁 Veri Kaynağı")
-    st.sidebar.divider()
-    if uses_browser_file_inputs():
-        root_folder, invoice_file, selected_eno_file = render_browser_sidebar_inputs()
-    else:
-        root_folder, invoice_file, selected_eno_file = render_native_sidebar_inputs()
-    if selected_eno_file and os.path.isfile(selected_eno_file):
-        valid_eno_file = True
-    elif selected_eno_file:
-        st.sidebar.error("Seçilen Kesin Liste dosyası bulunamadı.")
-        valid_eno_file = False
-    else:
-        valid_eno_file = True
+        with st.sidebar.container(key="sidebar_logo"):
+            _, logo_center, _ = st.columns([1, 4, 1], gap="small")
+            logo_center.image(logo_path.read_bytes(), width="stretch")
+    with st.sidebar.expander(
+        "\U0001F4C1 Veri Kaynaklar\u0131",
+        expanded=not bool(st.session_state.get("processing_done")),
+    ):
+        if uses_browser_file_inputs():
+            root_folder, invoice_file, selected_eno_file = render_browser_sidebar_inputs()
+        else:
+            root_folder, invoice_file, selected_eno_file = render_native_sidebar_inputs()
+        if selected_eno_file and os.path.isfile(selected_eno_file):
+            valid_eno_file = True
+        elif selected_eno_file:
+            st.error("Seçilen Kesin Liste dosyası bulunamadı.")
+            valid_eno_file = False
+        else:
+            valid_eno_file = True
 
-    # Mapping dosyası sabittir: kodlarla aynı dizindeki 'SKF Başlıkları.xlsx'
-    # Kullanıcının veri klasöründe aranmaz; sistem gömülü (embedded) olarak kullanır.
-    embedded_mapping_path = str(BASE_DIR / "SKF Başlıkları.xlsx")
-    if not os.path.isfile(embedded_mapping_path):
-        st.sidebar.error("⚠️ Sistem mapping dosyası bulunamadı: SKF Başlıkları.xlsx")
-    mapping_path = embedded_mapping_path if os.path.isfile(embedded_mapping_path) else None
-    valid_invoice_file = not invoice_file or os.path.isfile(invoice_file)
-    # The selected files determine the processing mode and primary button label.
-    only_distribution_data = bool(root_folder and not invoice_file)
-    only_our_invoice_data = bool(invoice_file and not root_folder)
-    if invoice_file and not valid_invoice_file and not only_distribution_data:
-        st.sidebar.error(f"{INVOICE_UPLOAD_LABEL} i\u00e7in se\u00e7ilen Excel dosyas\u0131 bulunamad\u0131.")
-    invoice_only_mode = (
-        only_our_invoice_data and bool(invoice_file and valid_invoice_file)
-    )
-    if only_distribution_data:
-        upload_categories = ["distribution", "eno"]
-    else:
-        upload_categories = ["invoice", "reconciliation", "system_usage"]
-    if not only_our_invoice_data and not only_distribution_data:
-        upload_categories.append("distribution")
-    if not invoice_only_mode and not only_distribution_data and "eno" not in upload_categories:
-        upload_categories.append("eno")
-    valid_browser_uploads = not uses_browser_file_inputs() or not any(
-        st.session_state.get(f"_upload_error_{category}")
-        for category in upload_categories
-    )
-    run_button = st.sidebar.button(
-        "Yalnızca Dağıtım SKF'sini Hazırla"
-        if only_distribution_data
-        else "Yaln\u0131zca Fatura Verisini Haz\u0131rla"
-        if invoice_only_mode
-        else "🚀 Verileri Birleştir ve Karşılaştır",
-        type="primary",
-        width="stretch",
-        disabled=not (
-            ((root_folder and os.path.isdir(root_folder)) or invoice_only_mode)
-            and mapping_path
-            and (valid_invoice_file or only_distribution_data)
-            and (valid_eno_file or invoice_only_mode)
-            and valid_browser_uploads
-        ),
-    )
+        # Mapping dosyası sabittir: kodlarla aynı dizindeki 'SKF Başlıkları.xlsx'
+        # Kullanıcının veri klasöründe aranmaz; sistem gömülü (embedded) olarak kullanır.
+        embedded_mapping_path = str(BASE_DIR / "SKF Başlıkları.xlsx")
+        if not os.path.isfile(embedded_mapping_path):
+            st.error("⚠️ Sistem mapping dosyası bulunamadı: SKF Başlıkları.xlsx")
+        mapping_path = embedded_mapping_path if os.path.isfile(embedded_mapping_path) else None
+        valid_invoice_file = not invoice_file or os.path.isfile(invoice_file)
+        # The selected files determine the processing mode and primary button label.
+        only_distribution_data = bool(root_folder and not invoice_file)
+        only_our_invoice_data = bool(invoice_file and not root_folder)
+        if invoice_file and not valid_invoice_file and not only_distribution_data:
+            st.error(f"{INVOICE_UPLOAD_LABEL} i\u00e7in se\u00e7ilen Excel dosyas\u0131 bulunamad\u0131.")
+        invoice_only_mode = (
+            only_our_invoice_data and bool(invoice_file and valid_invoice_file)
+        )
+        if only_distribution_data:
+            upload_categories = ["distribution", "eno"]
+        else:
+            upload_categories = ["invoice", "reconciliation", "system_usage"]
+        if not only_our_invoice_data and not only_distribution_data:
+            upload_categories.append("distribution")
+        if not invoice_only_mode and not only_distribution_data and "eno" not in upload_categories:
+            upload_categories.append("eno")
+        valid_browser_uploads = not uses_browser_file_inputs() or not any(
+            st.session_state.get(f"_upload_error_{category}")
+            for category in upload_categories
+        )
+        run_button = st.button(
+            "Yalnızca Dağıtım SKF'sini Hazırla"
+            if only_distribution_data
+            else "Yaln\u0131zca Fatura Verisini Haz\u0131rla"
+            if invoice_only_mode
+            else "🚀 Verileri Birleştir ve Karşılaştır",
+            type="primary",
+            width="stretch",
+            disabled=not (
+                ((root_folder and os.path.isdir(root_folder)) or invoice_only_mode)
+                and mapping_path
+                and (valid_invoice_file or only_distribution_data)
+                and (valid_eno_file or invoice_only_mode)
+                and valid_browser_uploads
+            ),
+        )
 
-    if only_distribution_data:
-        st.sidebar.info("Bu işlemde yalnızca dağıtım klasöründeki 21 bölgenin SKF verisi kullanılır.")
-    elif only_our_invoice_data:
-        st.sidebar.info("Da\u011f\u0131t\u0131m klas\u00f6r\u00fc bu i\u015flemde kullan\u0131lmayacak.")
-    else:
-        candidate_count = count_candidate_region_folders(root_folder)
-        st.sidebar.info(
-            f"Bulunan aday bölge klasörü: {format_turkish_integer(candidate_count)} / "
-            f"{format_turkish_integer(EXPECTED_REGION_COUNT)}"
-        )
-    if uses_browser_file_inputs():
-        st.sidebar.caption(
-            "Seçtiğiniz dosyalar bu oturum için sunucuya yüklenip işlenir. "
-            "Sonucu Excel olarak indirebilirsiniz."
-        )
-    else:
-        st.sidebar.success("Verileriniz %100 yerelde işlenmektedir, ETSO kodları gizlidir.")
+        if not only_our_invoice_data:
+            candidate_count = (
+                count_candidate_region_folders(root_folder)
+                if root_folder and os.path.isdir(root_folder)
+                else 0
+            )
+            st.markdown(
+                f"""
+                <div class="ck-sidebar-summary">
+                    <span class="ck-sidebar-summary-icon" aria-hidden="true">📁</span>
+                    <div>
+                        <div class="ck-sidebar-summary-label">Bulunan bölge klasörü</div>
+                        <div class="ck-sidebar-summary-value">{format_turkish_integer(candidate_count)} / {format_turkish_integer(EXPECTED_REGION_COUNT)}</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        if only_distribution_data:
+            st.caption("Bu işlemde yalnızca dağıtım SKF verisi kullanılır.")
+        elif only_our_invoice_data:
+            st.info("Dağıtım klasörü bu işlemde kullanılmayacak.")
+        if uses_browser_file_inputs():
+            st.caption(
+                "Seçtiğiniz dosyalar bu oturum için sunucuya yüklenip işlenir. "
+                "Sonucu Excel olarak indirebilirsiniz."
+            )
+        else:
+            st.success("Verileriniz %100 yerelde işlenmektedir, ETSO kodları gizlidir.")
 
-    st.sidebar.divider()
-    with st.sidebar.container(key="sidebar_dark_mode_control"):
-        st.toggle(
-            "🌙 Karanlık Mod",
-            key="dark_mode",
-            on_change=remember_dark_mode_preference,
-        )
+        st.divider()
+        with st.container(key="sidebar_dark_mode_control"):
+            st.toggle(
+                "🌙 Karanlık Mod",
+                key="dark_mode",
+                on_change=remember_dark_mode_preference,
+            )
 
     return (
         "" if only_our_invoice_data else root_folder,
@@ -7875,14 +8646,14 @@ def render_reconciliation_consumption_file_picker() -> None:
             "⚖️ Uzlaştırma Tüketim",
             category="reconciliation",
             selected_key="selected_reconciliation_consumption_file",
-            container=st.sidebar,
+            container=st,
             file_types=["xlsx", "xlsm", "xls", "csv"],
             help="Seçilen dosya analizlerde kullanılmaya devam eder; değiştirmek için yeniden seçin.",
             invalidate_analysis=False,
         )
         return
     selected_file = st.session_state.get("selected_reconciliation_consumption_file", "")
-    button_column, status_column = st.sidebar.columns(
+    button_column, status_column = st.columns(
         [9, 1],
         gap="small",
         vertical_alignment="center",
@@ -7890,7 +8661,11 @@ def render_reconciliation_consumption_file_picker() -> None:
     with button_column:
         select_reconciliation_file = st.button(
             "⚖️ Uzlaştırma Tüketim",
-            key="select_reconciliation_consumption_file",
+            key=(
+                "select_reconciliation_consumption_file_selected"
+                if selected_file
+                else "select_reconciliation_consumption_file"
+            ),
             help="Seçilen dosya analizlerde kullanılmaya devam eder; değiştirmek için yeniden seçin.",
             width="stretch",
         )
@@ -7910,16 +8685,16 @@ def render_reconciliation_consumption_file_picker() -> None:
         )
         if new_file:
             if Path(new_file).suffix.casefold() not in {".xlsx", ".xlsm", ".xls", ".csv"}:
-                st.sidebar.error("L\u00fctfen bir Excel veya CSV dosyas\u0131 se\u00e7in.")
+                st.error("L\u00fctfen bir Excel veya CSV dosyas\u0131 se\u00e7in.")
             else:
                 st.session_state["selected_reconciliation_consumption_file"] = new_file
                 st.rerun()
         else:
-            st.sidebar.info("Dosya seçilmedi veya dosya penceresi açılamadı.")
+            st.info("Dosya seçilmedi veya dosya penceresi açılamadı.")
 
     selected_file = st.session_state.get("selected_reconciliation_consumption_file", "")
     if selected_file and not os.path.isfile(selected_file):
-        st.sidebar.warning(
+        st.warning(
             "Seçilen Uzlaştırma Tüketim dosyası bulunamadı. Geçerli dosyayı yeniden seçin.",
             icon="⚠️",
         )
@@ -8113,7 +8888,7 @@ def render_analysis_panel(
     if invoice_file and not valid_invoice_file:
         st.error(f"{INVOICE_UPLOAD_LABEL} i\u00e7in se\u00e7ilen Excel dosyas\u0131 bulunamad\u0131.")
     if selected_eno_file and not valid_eno_file:
-        st.error("Seçilen Kesin Liste Excel dosyası bulunamadı; dosya yolunu kontrol edin.")
+        st.error("Seçilen Kesin Liste Excel dosyası bulunamadı; dosyayı yeniden seçin.")
     if not valid_mapping:
         st.error("Seçilen klasörde uygun SKF mapping dosyası bulunamadı.")
 
@@ -8207,8 +8982,8 @@ def render_analysis_panel(
             st.session_state["processing_logs"] = logs
             st.session_state["analysis_signature"] = current_signature
             st.session_state["processing_done"] = True
-            progress_bar.progress(100)
-            status_placeholder.success("Analiz tamamlandı.")
+            progress_bar.empty()
+            status_placeholder.empty()
         except Exception:
             clear_analysis_state()
             status_placeholder.empty()
@@ -8226,45 +9001,63 @@ def render_analysis_panel(
     output_bytes = st.session_state.get("output_bytes")
     invoice_sources = st.session_state.get("invoice_sources", [])
     invoice_output_blocked = bool(stats.get("invoice_file_selected") and stats.get("invoice_file_errors"))
+    st.session_state["distribution_missing_confirmed_invoice_report_bytes"] = None
+    st.session_state["ours_reconciliation_consumption_report_bytes"] = None
+    st.session_state["distribution_reconciliation_consumption_report_bytes"] = None
     if stats.get("distribution_only_mode"):
         read_count = int(stats.get("read_region_count", 0))
         expected_count = int(stats.get("expected_region_count", EXPECTED_REGION_COUNT))
         missing_regions = list(stats.get("missing_regions", []))
-        st.info(
-            f"Dağıtım SKF çıktısı hazır: {format_turkish_integer(len(raw_df))} kayıt, "
-            f"{format_turkish_integer(read_count)} / {format_turkish_integer(expected_count)} bölge okundu."
-        )
+        st.success("Analiz tamamland\u0131.")
         if read_count != expected_count or missing_regions:
-            st.warning("Şu bölgeler okunamadı: " + ", ".join(missing_regions))
-        if uses_browser_file_inputs():
-            source_stem = st.session_state.get("browser_distribution_label", "SKF")
-        else:
-            source_stem = Path(os.path.normpath(root_folder)).name or "Dağıtım SKF"
-        safe_stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", str(source_stem)).strip(" .")
-        safe_stem = safe_stem or "Dağıtım SKF"
-        st.download_button(
-            "Birleştirilmiş Dağıtım SKF dosyasını (.xlsx) indir",
-            data=output_bytes or b"",
-            file_name=f"{safe_stem} - Birleştirilmiş Dağıtım SKF.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="distribution_only_output_download",
-            width="stretch",
-            disabled=not output_bytes,
-            on_click="ignore",
+            st.warning("\u015eu b\u00f6lgeler okunamad\u0131: " + ", ".join(missing_regions))
+        metric_columns = st.columns(4, gap="small")
+        render_metric_card(
+            metric_columns[0],
+            "Toplam kay\u0131t",
+            format_turkish_integer(len(raw_df)),
+            icon="bars",
         )
-        st.markdown("#### Birleştirilmiş Dağıtım SKF Önizlemesi")
+        render_metric_card(
+            metric_columns[1],
+            "Okunan b\u00f6lge",
+            f"{format_turkish_integer(read_count)} / {format_turkish_integer(expected_count)}",
+            icon="pin",
+            tone="purple",
+        )
+        render_metric_card(
+            metric_columns[2],
+            "Veri sa\u011fl\u0131k skoru",
+            f"%{format_turkish_integer(audit_results.get('health_score', 100))}",
+            icon="shield",
+            tone="green",
+        )
+        render_metric_card(
+            metric_columns[3],
+            "Birle\u015ftirilen m\u00fckerrer kay\u0131t",
+            format_turkish_integer(stats.get("merged_duplicates", 0)),
+            icon="boxes",
+            tone="orange",
+        )
+        st.caption(
+            f"Filtrelenen bozuk kay\u0131t: {format_turkish_integer(stats.get('absurd_filtered', 0))}"
+        )
+        st.markdown('<div id="distribution-preview"></div>', unsafe_allow_html=True)
         with st.container(key="distribution_only_preview"):
-            st.dataframe(
-                format_dataframe_for_ui(raw_df),
-                width="stretch",
-                hide_index=True,
-                height=620,
-            )
+            with st.expander("Birle\u015ftirilmi\u015f Da\u011f\u0131t\u0131m SKF \u00d6nizlemesi", expanded=True):
+                st.dataframe(
+                    style_preview_dataframe(format_dataframe_for_ui(raw_df)),
+                    width="stretch",
+                    hide_index=True,
+                    height=420,
+                    row_height=36,
+                )
         with st.expander("İşlem Logları", expanded=False):
             for log_line in st.session_state.get("processing_logs", []):
                 st.code(log_line, language=None)
         return
     if stats.get("invoice_only_mode"):
+        st.success("Analiz tamamlandı.")
         for invoice_error in stats.get("invoice_file_errors", []):
             st.error(f"{INVOICE_UPLOAD_LABEL}: {invoice_error}")
         if invoice_output_blocked:
@@ -8281,44 +9074,30 @@ def render_analysis_panel(
             )
         else:
             st.info("\u00c7\u0131kt\u0131da y\u00fcklenen fatura verisi ve ETSO bazl\u0131 Bizim Kesti\u011fimiz 2 sayfas\u0131 bulunur; da\u011f\u0131t\u0131m kar\u015f\u0131la\u015ft\u0131rmas\u0131 yap\u0131lmad\u0131.")
-        if output_bytes and not invoice_output_blocked:
-            invoice_stem = Path(invoice_file).stem if invoice_file else INVOICE_UPLOAD_LABEL
-            st.download_button(
-                f"{INVOICE_UPLOAD_LABEL} Excel (.xlsx) dosyas\u0131n\u0131 indir",
-                data=output_bytes,
-                file_name=f"{invoice_stem} - {INVOICE_UPLOAD_LABEL}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="invoice_only_output_download",
-                width="stretch",
-                on_click="ignore",
-            )
-        st.markdown("#### Bizim Kesti\u011fimiz 2 \u00d6nizleme")
+        st.markdown('<div id="invoice-only-preview"></div>', unsafe_allow_html=True)
         with st.container(key="invoice_only_preview"):
-            st.dataframe(
-                format_dataframe_for_ui(raw_df),
-                width="stretch",
-                hide_index=True,
-                height=620,
-            )
-        render_ges_consumption_difference_report_area(
-            raw_df,
-            output_bytes,
-            invoice_sources,
-            invoice_only_mode=bool(stats.get("invoice_only_mode")),
-            invoice_file=invoice_file or None,
-            mapping_path=mapping_path,
-            system_usage_file=st.session_state.get("selected_system_usage_file") or None,
-            reconciliation_consumption_file=selected_reconciliation_consumption_file or None,
-            reconciliation_consumption_by_etso=stats.get("reconciliation_consumption_by_etso"),
+            with st.expander("Bizim Kesti\u011fimiz 2 \u00d6nizleme", expanded=True):
+                st.dataframe(
+                    style_preview_dataframe(format_dataframe_for_ui(raw_df)),
+                    width="stretch",
+                    hide_index=True,
+                    height=420,
+                    row_height=36,
+                )
+        render_download_workbook_preview(
+            "T\u00fcketim Kar\u015f\u0131la\u015ft\u0131rmas\u0131",
+            st.session_state.get("consumption_report_bytes"),
+            container_key="consumption_report_preview",
+            anchor="consumption-report-preview",
+            error=st.session_state.get("consumption_report_error"),
+            header_row=2,
         )
-        render_fee_difference_transfer_area(
-            output_bytes,
-            invoice_sources,
-            invoice_only_mode=bool(stats.get("invoice_only_mode")),
-            invoice_file=invoice_file or None,
-            mapping_path=mapping_path,
-            system_usage_file=st.session_state.get("selected_system_usage_file") or None,
-            reconciliation_consumption_file=selected_reconciliation_consumption_file or None,
+        render_download_workbook_preview(
+            "Di\u011fer Bedel Tablosu",
+            st.session_state.get("fee_difference_transfer_bytes"),
+            container_key="fee_transfer_preview",
+            anchor="fee-transfer-preview",
+            error=st.session_state.get("fee_difference_transfer_error"),
         )
         with st.expander("\u0130\u015flem Loglar\u0131", expanded=False):
             for log_line in st.session_state.get("processing_logs", []):
@@ -8335,18 +9114,37 @@ def render_analysis_panel(
     if read_count != expected_count or missing_regions:
         st.warning("Şu bölgeler okunamadı: " + ", ".join(missing_regions))
 
-    metric_columns = st.columns(2)
-    render_metric_card(metric_columns[0], "Toplam Kayıt", format_turkish_integer(len(raw_df)))
+    st.success("Analiz tamamland\u0131.")
+    metric_columns = st.columns(4, gap="small")
+    render_metric_card(
+        metric_columns[0],
+        "Toplam kay\u0131t",
+        format_turkish_integer(len(raw_df)),
+        icon="bars",
+    )
     render_metric_card(
         metric_columns[1],
-        "Okunan Bölge",
+        "Okunan b\u00f6lge",
         f"{format_turkish_integer(read_count)} / {format_turkish_integer(expected_count)}",
+        icon="pin",
+        tone="purple",
     )
-
+    render_metric_card(
+        metric_columns[2],
+        "Veri sa\u011fl\u0131k skoru",
+        f"%{format_turkish_integer(audit_results.get('health_score', 100))}",
+        icon="shield",
+        tone="green",
+    )
+    render_metric_card(
+        metric_columns[3],
+        "Birle\u015ftirilen m\u00fckerrer kay\u0131t",
+        format_turkish_integer(stats.get("merged_duplicates", 0)),
+        icon="boxes",
+        tone="orange",
+    )
     st.caption(
-        f"Veri sağlık skoru: %{format_turkish_integer(audit_results.get('health_score', 100))} | "
-        f"Birleştirilen mükerrer kayıt: {format_turkish_integer(stats.get('merged_duplicates', 0))} | "
-        f"Filtrelenen bozuk kayıt: {format_turkish_integer(stats.get('absurd_filtered', 0))}"
+        f"Filtrelenen bozuk kay\u0131t: {format_turkish_integer(stats.get('absurd_filtered', 0))}"
     )
 
     group_comparison_available = any(
@@ -8356,119 +9154,102 @@ def render_analysis_panel(
         source.get("invoice_format") == "region_summary" for source in invoice_sources
     )
     if region_summary_available:
-        st.markdown("#### Tarife Grubu Farklar\u0131")
         tariff_mismatches = st.session_state.get("tariff_group_mismatches") or []
-        if group_comparison_available and tariff_mismatches:
-            st.dataframe(
-                pd.DataFrame(tariff_mismatches),
-                hide_index=True,
-                use_container_width=True,
-                height=260,
+        with st.expander("\U0001F5C2 Tarife Grubu Farklar\u0131", expanded=True):
+            if group_comparison_available and tariff_mismatches:
+                st.dataframe(
+                    style_preview_dataframe(
+                        format_dataframe_for_ui(pd.DataFrame(tariff_mismatches))
+                    ),
+                    hide_index=True,
+                    width="stretch",
+                    height=420,
+                    row_height=36,
+                )
+            elif group_comparison_available:
+                st.success("Tarife grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
+            else:
+                st.caption("Tarife grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
+
+    group_mismatches = st.session_state.get("subscription_group_mismatches") or []
+    st.markdown('<div id="subscription-group-mismatch-preview"></div>', unsafe_allow_html=True)
+    with st.expander("\U0001F465 Abone Grubu Farklar\u0131", expanded=True):
+        if group_comparison_available and group_mismatches:
+            mismatch_display_df = format_dataframe_for_ui(pd.DataFrame(group_mismatches))
+            st.markdown(
+                render_html_preview_table(mismatch_display_df),
+                unsafe_allow_html=True,
             )
         elif group_comparison_available:
-            st.success("Tarife grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
+            st.success("Abone grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
         else:
-            st.caption("Tarife grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
-
-    st.markdown("#### Abone Grubu Farklar\u0131")
-    group_mismatches = st.session_state.get("subscription_group_mismatches") or []
-    if group_comparison_available and group_mismatches:
-        st.dataframe(
-            pd.DataFrame(group_mismatches),
-            hide_index=True,
-            use_container_width=True,
-            height=260,
-        )
-    elif group_comparison_available:
-        st.success("Abone grubu farkl\u0131 olan ETSO kayd\u0131 bulunamad\u0131.")
-    else:
-        st.caption("Abone grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
+            st.caption("Abone grubu farklar\u0131n\u0131 g\u00f6rmek i\u00e7in fatura ve da\u011f\u0131t\u0131m verisi i\u00e7eren bir analiz \u00e7al\u0131\u015ft\u0131r\u0131n.")
 
     if group_comparison_available:
-        st.markdown("#### Da\u011f\u0131t\u0131m\u0131n \u0130letti\u011fi, Fatura Kesilmemi\u015f ETSO\u2019lar")
-        gap_source = next((source for source in invoice_sources if "distribution_missing_confirmed_invoice_rows" in source), {})
-        if not gap_source.get("confirmed_invoice_status_available"):
-            st.caption("Fatura durumu alan\u0131 eksik oldu\u011fu i\u00e7in kesin fatura e\u015fle\u015ftirmesi yap\u0131lamad\u0131.")
-        else:
-            gap_rows = gap_source.get("distribution_missing_confirmed_invoice_rows") or []
-            if gap_rows:
-                gap_df = pd.DataFrame(gap_rows)
-                unique_etso_count = gap_df["ETSO Kodu"].nunique(dropna=True)
-                st.caption(f"{format_turkish_integer(unique_etso_count)} ETSO, {format_turkish_integer(len(gap_df))} adet da\u011f\u0131t\u0131m fatura kayd\u0131nda olan ETSO kesin faturalarda bulunamad\u0131.")
-                st.download_button(
-                    "A\u00e7\u0131k ETSO Kodlar\u0131n\u0131 Excel Olarak \u0130ndir",
-                    data=build_distribution_missing_confirmed_invoice_report(gap_rows),
-                    file_name="Dagitimda_Olup_Kesin_Faturalarimizda_Bulunmayan_ETSOlar.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="download_distribution_missing_confirmed_invoice_report",
-                    width="stretch",
-                    on_click="ignore",
-                )
-                st.dataframe(
-                    format_dataframe_for_ui(gap_df),
-                    hide_index=True,
-                    use_container_width=True,
-                    height=260,
-                )
+        gap_source = next(
+            (source for source in invoice_sources if "distribution_missing_confirmed_invoice_rows" in source),
+            {},
+        )
+        st.markdown('<div id="missing-confirmed-invoice-preview"></div>', unsafe_allow_html=True)
+        with st.expander(
+            "\U0001F4C4 Da\u011f\u0131t\u0131mdan Gelen Fatura D\u00fczenlenmemi\u015f Saya\u00e7 Listesi",
+            expanded=True,
+        ):
+            if not gap_source.get("confirmed_invoice_status_available"):
+                st.caption("Fatura durumu alan\u0131 eksik oldu\u011fu i\u00e7in kesin fatura e\u015fle\u015ftirmesi yap\u0131lamad\u0131.")
             else:
-                st.success("Da\u011f\u0131t\u0131m\u0131n iletti\u011fi ancak kesin faturalar\u0131m\u0131zda bulunmayan ETSO yok.")
+                gap_rows = gap_source.get("distribution_missing_confirmed_invoice_rows") or []
+                if gap_rows:
+                    gap_df = pd.DataFrame(gap_rows)
+                    unique_etso_count = gap_df["ETSO Kodu"].nunique(dropna=True)
+                    st.session_state["distribution_missing_confirmed_invoice_report_bytes"] = build_distribution_missing_confirmed_invoice_report(gap_rows)
+                    st.caption(
+                        f"{format_turkish_integer(unique_etso_count)} ETSO, "
+                        f"{format_turkish_integer(len(gap_df))} da\u011f\u0131t\u0131m fatura kayd\u0131nda olup kesin faturalarda bulunamad\u0131."
+                    )
+                    st.dataframe(
+                        style_preview_dataframe(format_dataframe_for_ui(gap_df)),
+                        hide_index=True,
+                        width="stretch",
+                        height=420,
+                        row_height=36,
+                    )
+                else:
+                    st.success("Da\u011f\u0131t\u0131m\u0131n iletti\u011fi ancak kesin faturalar\u0131m\u0131zda bulunmayan ETSO yok.")
 
-    preview_title, download_column = st.columns([5, 2], gap="small", vertical_alignment="center")
-    with preview_title:
-        st.markdown(
-            f"#### 🔍 Veri Önizleme - {format_turkish_integer(len(raw_df))} Kayıt"
-        )
-    with download_column:
-        if output_bytes and not invoice_output_blocked:
-            selected_folder_name = (
-                st.session_state.get("browser_distribution_label", "SKF")
-                if uses_browser_file_inputs()
-                else Path(os.path.normpath(root_folder)).name or "SKF"
-            )
-            st.download_button(
-                "Tam SKF Excel dosyasını (.xlsx) indir",
-                data=output_bytes,
-                file_name=f"{selected_folder_name} SKF.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                width="stretch",
-                on_click="ignore",
-            )
-    st.caption(
-        "Ekrandaki ETSO kodları maskelidir. İndirilen Excel, kaynak ETSO kodlarını "
-        "değiştirmeden korur."
-    )
     display_df = format_dataframe_for_ui(raw_df)
+    st.markdown('<div id="combined-results-preview"></div>', unsafe_allow_html=True)
     with st.container(key="combined_results_preview"):
-        st.dataframe(
-            display_df,
-            width="stretch",
-            hide_index=True,
-            height=620,
-        )
-    render_ges_consumption_difference_report_area(
-        raw_df,
-        output_bytes,
-        invoice_sources,
-        invoice_only_mode=bool(stats.get("invoice_only_mode")),
-        invoice_file=invoice_file or None,
-        mapping_path=mapping_path,
-        system_usage_file=st.session_state.get("selected_system_usage_file") or None,
-        reconciliation_consumption_file=selected_reconciliation_consumption_file or None,
-        reconciliation_consumption_by_etso=stats.get("reconciliation_consumption_by_etso"),
+        with st.expander(
+            f"\U0001f50d Veri \u00d6nizleme - {format_turkish_integer(len(raw_df))} Kay\u0131t",
+            expanded=True,
+        ):
+            st.caption(
+                "Ekrandaki ETSO kodlar\u0131 maskelidir. \u0130ndirilen Excel, kaynak ETSO kodlar\u0131n\u0131 "
+                "de\u011fi\u015ftirmeden korur."
+            )
+            st.dataframe(
+                style_preview_dataframe(display_df),
+                width="stretch",
+                hide_index=True,
+                height=420,
+                row_height=36,
+            )
+    render_download_workbook_preview(
+        "T\u00fcketim Kar\u015f\u0131la\u015ft\u0131rmas\u0131",
+        st.session_state.get("consumption_report_bytes"),
+        container_key="consumption_report_preview",
+        anchor="consumption-report-preview",
+        error=st.session_state.get("consumption_report_error"),
+        header_row=2,
     )
-    render_fee_difference_transfer_area(
-        output_bytes,
-        invoice_sources,
-        invoice_only_mode=bool(stats.get("invoice_only_mode")),
-        invoice_file=invoice_file or None,
-        mapping_path=mapping_path,
-        system_usage_file=st.session_state.get("selected_system_usage_file") or None,
-        reconciliation_consumption_file=selected_reconciliation_consumption_file or None,
+    render_download_workbook_preview(
+        "Di\u011fer Bedel Tablosu",
+        st.session_state.get("fee_difference_transfer_bytes"),
+        container_key="fee_transfer_preview",
+        anchor="fee-transfer-preview",
+        error=st.session_state.get("fee_difference_transfer_error"),
     )
-
-    if invoice_sources:
-        st.markdown(f"#### {INVOICE_UPLOAD_LABEL}")
-
     source_header_warnings = stats.get("source_header_warnings", [])
     format_warning_rows = build_format_warning_rows(source_header_warnings, raw_df)
     category_validation_warnings = stats.get("category_validation_warnings", [])
@@ -8498,15 +9279,402 @@ def render_analysis_panel(
                     "Tan\u0131mlanamayan kaynak de\u011ferleri \u00e7\u0131kt\u0131dan bo\u015f b\u0131rak\u0131ld\u0131."
                 )
                 st.dataframe(
-                    pd.DataFrame(category_validation_warnings),
+                    style_preview_dataframe(pd.DataFrame(category_validation_warnings)),
                     hide_index=True,
                     use_container_width=True,
+                    row_height=36,
                 )
 
     with st.expander("📋 İşlem Logları", expanded=False):
         for log_line in st.session_state.get("processing_logs", []):
             st.code(log_line, language=None)
 
+
+
+
+def render_sidebar_download_card(
+    title: str,
+    description: str,
+    *,
+    key: str,
+    data: bytes | None,
+    file_name: str,
+    preview_anchor: str,
+    error: str | None = None,
+    status: str | None = None,
+    accent: str = "blue",
+) -> None:
+    tone = {
+        "consumption_difference_report": "purple",
+        "ours_reconciliation_consumption_report_bytes": "purple",
+        "fee_difference_transfer_report": "orange",
+        "distribution_reconciliation_consumption_report_bytes": "orange",
+        "subscription_group_mismatch_report": "purple",
+        "distribution_missing_confirmed_invoice_report": "blue",
+    }.get(key, "green")
+    icon_name = (
+        "chart"
+        if "consumption" in key
+        else "coins"
+        if "fee" in key
+        else "table"
+        if "mismatch" in key or "missing" in key
+        else "excel"
+    )
+    icon_shapes = {
+        "excel": (
+            '<path d="M7 2h7l5 5v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" '
+            'fill="currentColor"/><path d="M14 2v5h5M8 11l4 6m0-6-4 6" '
+            'fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>'
+        ),
+        "chart": (
+            '<path d="M4 20h17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>'
+            '<rect x="5" y="11" width="3.4" height="8" rx="1" fill="currentColor"/>'
+            '<rect x="10.3" y="7" width="3.4" height="12" rx="1" fill="currentColor"/>'
+            '<rect x="15.6" y="3" width="3.4" height="16" rx="1" fill="currentColor"/>'
+        ),
+        "coins": (
+            '<ellipse cx="9" cy="7" rx="5" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+            '<path d="M4 7v7c0 1.3 2.2 2.4 5 2.4s5-1.1 5-2.4V7M4 10.5c0 1.3 2.2 2.4 5 2.4s5-1.1 5-2.4" '
+            'fill="none" stroke="currentColor" stroke-width="1.8"/>'
+            '<ellipse cx="16" cy="12" rx="4" ry="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+            '<path d="M12 12v6c0 1.2 1.8 2.1 4 2.1s4-.9 4-2.1v-6m-8 3c0 1.2 1.8 2.1 4 2.1s4-.9 4-2.1" '
+            'fill="none" stroke="currentColor" stroke-width="1.8"/>'
+        ),
+        "table": (
+            '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+            '<path d="M3 9h18M9 4v16m6-16v16" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+        ),
+    }
+    icon_svg = (
+        '<svg viewBox="0 0 24 24" role="img" aria-hidden="true">'
+        f"{icon_shapes[icon_name]}</svg>"
+    )
+    with st.container(key=f"sidebar_download_card_{accent}_{key}"):
+        st.markdown(
+            f'<div class="ck-download-card-heading ck-download-card-heading--{tone}">'
+            f'<div class="ck-download-icon">{icon_svg}</div>'
+            '<div class="ck-download-card-copy">'
+            f'<div class="ck-download-card-title"><a href="#{preview_anchor}">{html.escape(title)}</a></div>'
+            f'<div class="ck-download-card-description">{html.escape(description)}</div>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+        if error:
+            st.warning(error)
+        elif status:
+            st.caption(status)
+        st.download_button(
+            "⬇  Excel dosyasını indir",
+            data=data or b"",
+            file_name=file_name,
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key=f"{key}_download",
+            width="stretch",
+            disabled=not data,
+            on_click="ignore",
+        )
+        st.markdown(
+            f'<a class="ck-download-preview-link" href="#{preview_anchor}">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/>'
+            '<circle cx="12" cy="12" r="2.6"/></svg>'
+            '<span>Önizlemeyi aç</span><span class="ck-preview-arrow">↗</span></a>',
+            unsafe_allow_html=True,
+        )
+
+
+def render_download_workbook_preview(
+    title: str,
+    workbook_bytes: bytes | None,
+    *,
+    container_key: str,
+    anchor: str,
+    header_row: int = 1,
+    error: str | None = None,
+) -> None:
+    st.markdown(f'<div id="{anchor}"></div>', unsafe_allow_html=True)
+    preview_title = f"{title} \u00d6nizlemesi"
+    if not workbook_bytes:
+        with st.container(key=container_key):
+            with st.expander(preview_title, expanded=True):
+                if error:
+                    st.warning(error)
+                else:
+                    st.info("Bu rapor i\u00e7in \u00f6nizleme haz\u0131rlanmad\u0131.")
+        return
+
+    try:
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(io.BytesIO(workbook_bytes), read_only=True, data_only=True)
+        worksheet = workbook.active
+        header_values = next(
+            worksheet.iter_rows(min_row=header_row, max_row=header_row, values_only=True),
+            None,
+        )
+        if not header_values:
+            workbook.close()
+            with st.container(key=container_key):
+                with st.expander(preview_title, expanded=True):
+                    st.info("\u00d6nizlenecek kay\u0131t bulunamad\u0131.")
+            return
+        headers = [
+            str(value).strip() if value is not None and str(value).strip() else f"S\u00fctun {index}"
+            for index, value in enumerate(header_values, start=1)
+        ]
+        preview_rows = []
+        for row in worksheet.iter_rows(min_row=header_row + 1, values_only=True):
+            if not any(value is not None for value in row):
+                continue
+            preview_rows.append(list(row))
+            if len(preview_rows) >= 100:
+                break
+        total_rows = max(0, int(worksheet.max_row or header_row) - header_row)
+        workbook.close()
+        preview_df = pd.DataFrame(preview_rows, columns=headers)
+    except Exception as error:
+        with st.container(key=container_key):
+            with st.expander(preview_title, expanded=True):
+                st.warning(f"\u00d6nizleme a\u00e7\u0131lamad\u0131: {error}")
+        return
+
+    with st.container(key=container_key):
+        with st.expander(preview_title, expanded=True):
+            st.caption(
+                f"Toplam {format_turkish_integer(total_rows)} kay\u0131t; ilk "
+                f"{format_turkish_integer(len(preview_df))} kay\u0131t g\u00f6steriliyor."
+            )
+            st.dataframe(
+                style_preview_dataframe(format_dataframe_for_ui(preview_df)),
+                width="stretch",
+                hide_index=True,
+                height=420,
+                row_height=36,
+            )
+
+
+def render_sidebar_downloads(root_folder: str, invoice_file: str) -> None:
+    if not st.session_state.get("processing_done"):
+        return
+
+    stats = st.session_state.get("stats") or {}
+    output_bytes = st.session_state.get("output_bytes")
+    invoice_output_blocked = bool(
+        stats.get("invoice_file_selected") and stats.get("invoice_file_errors")
+    )
+
+    with st.sidebar.container(key="sidebar_downloads"):
+        st.divider()
+        st.subheader("\u0130ndirilebilir Dosyalar")
+
+        if stats.get("distribution_only_mode"):
+            source_stem = (
+                st.session_state.get("browser_distribution_label", "SKF")
+                if uses_browser_file_inputs()
+                else Path(os.path.normpath(root_folder)).name or "Da\u011f\u0131t\u0131m SKF"
+            )
+            safe_stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", str(source_stem)).strip(" .") or "Da\u011f\u0131t\u0131m SKF"
+            render_sidebar_download_card(
+                "Birle\u015ftirilmi\u015f Da\u011f\u0131t\u0131m SKF",
+                "Birle\u015ftirilen b\u00f6lge kay\u0131tlar\u0131n\u0131n Excel \u00e7\u0131kt\u0131s\u0131.",
+                key="distribution_only_output",
+                data=output_bytes,
+                file_name=f"{safe_stem} - Birle\u015ftirilmi\u015f Da\u011f\u0131t\u0131m SKF.xlsx",
+                preview_anchor="distribution-preview",
+                accent="blue",
+            )
+        elif stats.get("invoice_only_mode"):
+            selected_invoice = invoice_file or str(
+                st.session_state.get("selected_invoice_file", "")
+            )
+            invoice_stem = Path(selected_invoice).stem if selected_invoice else INVOICE_UPLOAD_LABEL
+            render_sidebar_download_card(
+                INVOICE_UPLOAD_LABEL,
+                "Y\u00fcklenen fatura verisinin Excel \u00e7\u0131kt\u0131s\u0131.",
+                key="invoice_only_output",
+                data=output_bytes if not invoice_output_blocked else None,
+                file_name=f"{invoice_stem} - {INVOICE_UPLOAD_LABEL}.xlsx",
+                preview_anchor="invoice-only-preview",
+                error=("Fatura \u00e7\u0131kt\u0131s\u0131 olu\u015fturulamad\u0131." if invoice_output_blocked else None),
+                accent="blue",
+            )
+        else:
+            group_mismatches = st.session_state.get("subscription_group_mismatches") or []
+            mismatch_bytes = st.session_state.get("subscription_group_mismatch_report_bytes")
+            if group_mismatches and not mismatch_bytes:
+                mismatch_bytes = build_subscription_group_mismatch_report(group_mismatches)
+                st.session_state["subscription_group_mismatch_report_bytes"] = mismatch_bytes
+            if mismatch_bytes:
+                render_sidebar_download_card(
+                    "Abone Grubu Farklar\u0131",
+                    "Bizim kesti\u011fimiz ve da\u011f\u0131t\u0131m\u0131n kesti\u011fi abone gruplar\u0131n\u0131 ETSO baz\u0131nda indirin.",
+                    key="subscription_group_mismatch_report",
+                    data=mismatch_bytes,
+                    file_name="Abone_Grubu_Farklari.xlsx",
+                    preview_anchor="subscription-group-mismatch-preview",
+                    accent="orange",
+                )
+
+            missing_invoice_bytes = st.session_state.get(
+                "distribution_missing_confirmed_invoice_report_bytes"
+            )
+            if missing_invoice_bytes:
+                render_sidebar_download_card(
+                    "Da\u011f\u0131t\u0131mdan Gelen Fatura D\u00fczenlenmemi\u015f Saya\u00e7 Listesi",
+                    "Da\u011f\u0131t\u0131mda olup kesin faturada bulunmayan kay\u0131tlar.",
+                    key="distribution_missing_confirmed_invoice_report",
+                    data=missing_invoice_bytes,
+                    file_name="Dagitimda_Olup_Kesin_Faturalarimizda_Bulunmayan_ETSOlar.xlsx",
+                    preview_anchor="missing-confirmed-invoice-preview",
+                    accent="blue",
+                )
+
+            selected_folder_name = (
+                st.session_state.get("browser_distribution_label", "SKF")
+                if uses_browser_file_inputs()
+                else Path(os.path.normpath(root_folder)).name or "SKF"
+            )
+            render_sidebar_download_card(
+                "Tam SKF Excel Dosyas\u0131",
+                "Birle\u015ftirilmi\u015f SKF ve kar\u015f\u0131la\u015ft\u0131rma \u00e7\u0131kt\u0131s\u0131.",
+                key="combined_skf_output",
+                data=output_bytes if not invoice_output_blocked else None,
+                file_name=f"{selected_folder_name} SKF.xlsx",
+                preview_anchor="combined-results-preview",
+                error=("Fatura \u00e7\u0131kt\u0131s\u0131 olu\u015fturulamad\u0131." if invoice_output_blocked else None),
+                accent="blue",
+            )
+
+        if not stats.get("distribution_only_mode"):
+            consumption_bytes = st.session_state.get("consumption_report_bytes")
+            consumption_error = st.session_state.get("consumption_report_error")
+            render_sidebar_download_card(
+                "Da\u011f\u0131t\u0131m Uzla\u015ft\u0131rma T\u00fcketim Kar\u015f\u0131la\u015ft\u0131rmas\u0131",
+                "T\u00fcketim farklar\u0131n\u0131 ETSO baz\u0131nda g\u00f6steren rapor.",
+                key="consumption_difference_report",
+                data=consumption_bytes,
+                file_name="ETSO_Tuketim_Karsilastirmasi.xlsx",
+                preview_anchor="consumption-report-preview",
+                error=(
+                    f"T\u00fcketim kar\u015f\u0131la\u015ft\u0131rmas\u0131 haz\u0131rlanamad\u0131: {consumption_error}"
+                    if consumption_error else None
+                ),
+                status=(
+                    "Uzla\u015ft\u0131rma t\u00fcketim dosyas\u0131 se\u00e7ilince rapor haz\u0131rlan\u0131r."
+                    if not consumption_bytes and not consumption_error else None
+                ),
+                accent="blue",
+            )
+
+            transfer_bytes = st.session_state.get("fee_difference_transfer_bytes")
+            transfer_error = st.session_state.get("fee_difference_transfer_error")
+            transfer_stats = st.session_state.get("fee_difference_transfer_stats") or {}
+            exported_rows = int(transfer_stats.get("exported_rows", 0))
+            skipped_rows = int(transfer_stats.get("skipped_missing_meter_id", 0))
+            transfer_status = None
+            if transfer_bytes and exported_rows == 0:
+                transfer_status = "Aktar\u0131m kurallar\u0131na uyan kay\u0131t bulunamad\u0131."
+            elif transfer_bytes and skipped_rows:
+                transfer_status = f"Saya\u00e7 ID eksik {format_turkish_integer(skipped_rows)} kay\u0131t atland\u0131."
+            elif not transfer_bytes and not transfer_error:
+                transfer_status = "Fatura kar\u015f\u0131la\u015ft\u0131rmas\u0131 varsa rapor haz\u0131rlan\u0131r."
+            render_sidebar_download_card(
+                "Di\u011fer Bedel Tablosu",
+                "Bir sonraki fatura i\u00e7in sisteme aktar\u0131lacak bedel de\u011ferleri.",
+                key="fee_difference_transfer_report",
+                data=transfer_bytes,
+                file_name="FaturaDigerEkKalemBedelAktarim.xlsx",
+                preview_anchor="fee-transfer-preview",
+                error=transfer_error,
+                status=transfer_status,
+                accent="orange",
+            )
+
+            for state_key, title, description, file_name, anchor, accent in (
+                (
+                    "ours_reconciliation_consumption_report_bytes",
+                    "Bizim Kesti\u011fimiz - Uzla\u015ft\u0131rma",
+                    "T\u00fcketim fark\u0131 bulunan ETSO kay\u0131tlar\u0131.",
+                    "Bizim Kestigimiz - Uzlastirma Tuketim Farklari.xlsx",
+                    "combined-results-preview",
+                    "blue",
+                ),
+                (
+                    "distribution_reconciliation_consumption_report_bytes",
+                    "Da\u011f\u0131t\u0131m - Uzla\u015ft\u0131rma",
+                    "T\u00fcketim fark\u0131 bulunan ETSO kay\u0131tlar\u0131.",
+                    "Dagitim - Uzlastirma Tuketim Farklari.xlsx",
+                    "combined-results-preview",
+                    "orange",
+                ),
+            ):
+                report_bytes = st.session_state.get(state_key)
+                if report_bytes:
+                    render_sidebar_download_card(
+                        title,
+                        description,
+                        key=state_key,
+                        data=report_bytes,
+                        file_name=file_name,
+                        preview_anchor=anchor,
+                        accent=accent,
+                    )
+
+
+def prepare_additional_download_reports_after_analysis(
+    raw_df: pd.DataFrame,
+    stats: dict[str, Any],
+    output_bytes: bytes | None,
+    invoice_sources: list[dict[str, Any]],
+    invoice_file: str,
+    mapping_path: str | None,
+) -> bool:
+    """Prepare secondary reports after the main download cards are rendered."""
+    report_state_keys = (
+        "consumption_report_signature",
+        "consumption_report_error",
+        "fee_difference_transfer_signature",
+        "fee_difference_transfer_error",
+    )
+    before = tuple(st.session_state.get(key) for key in report_state_keys) + (
+        bool(st.session_state.get("consumption_report_bytes")),
+        bool(st.session_state.get("fee_difference_transfer_bytes")),
+    )
+    invoice_output_blocked = bool(
+        stats.get("invoice_file_selected") and stats.get("invoice_file_errors")
+    )
+    if output_bytes and not stats.get("distribution_only_mode") and not invoice_output_blocked:
+        reconciliation_file = str(
+            st.session_state.get("selected_reconciliation_consumption_file", "")
+        ).strip() or None
+        with st.sidebar:
+            prepare_ges_consumption_difference_report(
+                raw_df,
+                output_bytes,
+                invoice_sources,
+                invoice_only_mode=bool(stats.get("invoice_only_mode")),
+                invoice_file=invoice_file or None,
+                mapping_path=mapping_path,
+                system_usage_file=st.session_state.get("selected_system_usage_file") or None,
+                reconciliation_consumption_file=reconciliation_file,
+                reconciliation_consumption_by_etso=stats.get(
+                    "reconciliation_consumption_by_etso"
+                ),
+            )
+            prepare_fee_difference_transfer_report(
+                output_bytes,
+                invoice_sources,
+                invoice_only_mode=bool(stats.get("invoice_only_mode")),
+                invoice_file=invoice_file or None,
+                mapping_path=mapping_path,
+                system_usage_file=st.session_state.get("selected_system_usage_file") or None,
+                reconciliation_consumption_file=reconciliation_file,
+            )
+    after = tuple(st.session_state.get(key) for key in report_state_keys) + (
+        bool(st.session_state.get("consumption_report_bytes")),
+        bool(st.session_state.get("fee_difference_transfer_bytes")),
+    )
+    return before != after
 
 
 def main() -> None:
@@ -8556,10 +9724,10 @@ def main() -> None:
 
     root_folder, invoice_file, mapping_path, run_button = render_sidebar()
 
-    header_left, header_right = st.columns([4, 2], gap="small", vertical_alignment="top")
+    header_left, header_right = st.columns([5, 2], gap="small", vertical_alignment="top")
     with header_left:
         st.markdown(
-            f'<div class="ck-title">⚡ CK Enerji EDAŞ Fatura Veri Portalı {APP_VERSION}</div>',
+            f'<div class="ck-title">\u26a1 CK Enerji EDA\u015e Fatura Veri Portal\u0131 <span class="ck-version">{APP_VERSION}</span></div>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -8570,6 +9738,24 @@ def main() -> None:
         render_system_usage_file_picker()
 
     render_analysis_panel(root_folder, invoice_file, mapping_path, run_button)
+    render_sidebar_downloads(root_folder, invoice_file)
+    stats = st.session_state.get("stats") or {}
+    output_bytes = st.session_state.get("output_bytes")
+    raw_df = st.session_state.get("extracted_df")
+    if raw_df is None:
+        raw_df = pd.DataFrame()
+    additional_reports_changed = False
+    if st.session_state.get("processing_done"):
+        additional_reports_changed = prepare_additional_download_reports_after_analysis(
+            raw_df,
+            stats,
+            output_bytes,
+            st.session_state.get("invoice_sources", []),
+            invoice_file,
+            mapping_path,
+        )
+    if (run_button and st.session_state.get("processing_done")) or additional_reports_changed:
+        st.rerun()
 
 
 if __name__ == "__main__":
