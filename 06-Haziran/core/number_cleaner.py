@@ -5,7 +5,7 @@ Number cleaning and header normalization utilities extracted from extract_and_co
 Includes:
 - normalize_header: Normalizes and cleans header strings for matching.
 - clean_turkish_number: Smart parsing of numbers in Turkish and US formats.
-- _format_guc_kw: Formats Güç kW values to 2-decimal floats.
+- _format_guc_kw: Parses Güç kW values without rounding their precision.
 """
 
 import re
@@ -87,17 +87,17 @@ def clean_turkish_number(val, region_name=None, field_name=None):
 
 
 def _format_guc_kw(value):
-    """Yeşilırmak EDAŞ Güç kW string değerlerini (ör. '500,00000000000000') 2 ondalıklı float'a dönüştür."""
+    """Yeşilırmak Güç kW değerini tam hassasiyetle sayıya dönüştür."""
     if value is None or value == '':
         return ''
     if isinstance(value, (int, float)):
-        return round(float(value), 2)
+        return float(value)
     val_str = str(value).strip()
     if not val_str or val_str.lower() in ('none', 'boş'):
         return ''
     # Türkçe virgüllü string veya düz sayı
     try:
         cleaned = val_str.replace(' ', '').replace('.', '').replace(',', '.')
-        return round(float(cleaned), 2)
+        return float(cleaned)
     except (ValueError, TypeError):
         return val_str  # Dönüştürülemezse orijinali bırak

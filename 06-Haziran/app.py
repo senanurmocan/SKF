@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-APP_VERSION = "v1.3.10"
+APP_VERSION = "v1.3.11"
 SYSTEM_USAGE_FILE_DEFAULT = BASE_DIR / "_PortalAdmin_Uploads_Content_FastAccess_0bd2da5220923.xlsx"
 SYSTEM_USAGE_FILE_PREFERENCE = BASE_DIR / "config" / "system_usage_file.json"
 LOCAL_PACKAGE_DOWNLOAD_URL = (
@@ -6328,11 +6328,33 @@ def add_invoice_distribution_comparison_worksheet(
         ("Tarife Grubu", "Tarife Grubu Dağıtım", None, "tariff", "tariff"),
         ("Terim Tipi", "Terim Tipi Dağıtım", None, "term", "term"),
         ("Bağlantı Tipi", "Bağlantı Tipi Dağıtım", None, "connection", "connection"),
-        ("Aktif Enerji Tüketim (kWh)", "Aktif Enerji Tüketim (kWh) Dağıtım", None, "energy", "energy"),
-        ("Dağıtım Bedeli (TL)", "Dağıtım Bedeli (TL) Dağıtım", "Dağıtım Bedeli Fark", "distribution_fee", "distribution_fee"),
-        ("Güç Bedeli (TL)", "Güç Bedeli (TL) Dağıtım", "Güç Bedeli Fark", "power_fee", "power_fee"),
-        ("Güç Aşım Bedeli (TL)", "Güç Aşım Bedeli (TL) Dağıtım", "Güç Aşım Bedeli Fark", "power_overrun_fee", "power_overrun_fee"),
-        ("Reaktif Bedel (TL)", "Reaktif Bedel (TL) Dağıtım", "Reaktif Bedel Fark", "reactive_fee", "reactive_fee"),
+        (
+            "Aktif Enerji Tüketim (kWh)",
+            "Aktif Enerji Tüketim (kWh) Dağıtım",
+            "Dağıtım - Bizim Kestiğimiz Aktif Tüketim Farkı (kWh)",
+            "energy",
+            "energy",
+        ),
+        (
+            "Dağıtım Bedeli (TL)", "Dağıtım Bedeli (TL) Dağıtım",
+            "Dağıtım - Bizim Kestiğimiz Dağıtım Bedeli Farkı (TL)",
+            "distribution_fee", "distribution_fee",
+        ),
+        (
+            "Güç Bedeli (TL)", "Güç Bedeli (TL) Dağıtım",
+            "Dağıtım - Bizim Kestiğimiz Güç Bedeli Farkı (TL)",
+            "power_fee", "power_fee",
+        ),
+        (
+            "Güç Aşım Bedeli (TL)", "Güç Aşım Bedeli (TL) Dağıtım",
+            "Dağıtım - Bizim Kestiğimiz Güç Aşım Bedeli Farkı (TL)",
+            "power_overrun_fee", "power_overrun_fee",
+        ),
+        (
+            "Reaktif Bedel (TL)", "Reaktif Bedel (TL) Dağıtım",
+            "Dağıtım - Bizim Kestiğimiz Reaktif Bedel Farkı (TL)",
+            "reactive_fee", "reactive_fee",
+        ),
     ]
     if all(
         invoice_column_map.get("abone") is not None
@@ -6665,12 +6687,12 @@ def add_invoice_distribution_comparison_worksheet(
     worksheet.freeze_panes = "E2"
     worksheet.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(1, len(comparisons) + 1)}"
     worksheet.sheet_view.showGridLines = False
-    worksheet.row_dimensions[1].height = 38
+    worksheet.row_dimensions[1].height = 54
     widths = [28, 23, 42]
     for _, _, difference_header, _, _ in specs:
         widths.extend((23, 25))
         if difference_header:
-            widths.append(21)
+            widths.append(30)
     widths.append(22)
     for column, width in enumerate(widths, start=1):
         worksheet.column_dimensions[get_column_letter(column)].width = width
@@ -7056,25 +7078,39 @@ def build_fee_difference_transfer_workbook(
         fee_specs = [
             (
                 "Dağıtım Bedeli Fark",
-                ("Dağıtım Bedeli Fark",),
+                (
+                    "Dağıtım Bedeli Fark",
+                    "Dağıtım - Bizim Kestiğimiz Dağıtım Bedeli Farkı (TL)",
+                ),
                 ("Dağıtım Bedeli Fark",),
                 False,
             ),
             (
                 "Güç Bedeli Farkı",
-                ("Güç Bedeli Fark", "Güç Bedeli Farkı"),
+                (
+                    "Güç Bedeli Fark",
+                    "Güç Bedeli Farkı",
+                    "Dağıtım - Bizim Kestiğimiz Güç Bedeli Farkı (TL)",
+                ),
                 ("Güç Bedeli Farkı", "Güç Bedeli Fark"),
                 False,
             ),
             (
                 "Güç Aşım Bedeli Tenzil",
-                ("Güç Aşım Bedeli Fark", "Güç Aşım Bedeli Tenzil"),
+                (
+                    "Güç Aşım Bedeli Fark",
+                    "Güç Aşım Bedeli Tenzil",
+                    "Dağıtım - Bizim Kestiğimiz Güç Aşım Bedeli Farkı (TL)",
+                ),
                 ("Güç Aşım Bedeli Tenzil", "Güç Aşım Bedeli Fark"),
                 False,
             ),
             (
                 "Reaktif Bedel Fark",
-                ("Reaktif Bedel Fark",),
+                (
+                    "Reaktif Bedel Fark",
+                    "Dağıtım - Bizim Kestiğimiz Reaktif Bedel Farkı (TL)",
+                ),
                 ("Reaktif Bedel Fark",),
                 True,
             ),
@@ -7714,7 +7750,7 @@ def run_analysis_pipeline(
 
 
 def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name: str) -> bool:
-    """Append company totals sourced from the own-invoice columns on Karşılaştırma."""
+    """Append paired company totals from distribution detail and invoice comparison data."""
     from openpyxl.formatting.rule import CellIsRule
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -7724,6 +7760,17 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
 
     summary_sheet = report_workbook["Özet"]
     comparison_sheet = report_workbook[comparison_sheet_name]
+    detail_sheet = next(
+        (
+            sheet for sheet in report_workbook.worksheets
+            if _normalize_tariff_lookup_key(sheet.title)
+            == _normalize_tariff_lookup_key("Dağıtımın Kestiği")
+        ),
+        None,
+    )
+    if detail_sheet is None:
+        return False
+
     comparison_headers = {
         _normalize_tariff_lookup_key(cell.value): cell.column
         for cell in comparison_sheet[1]
@@ -7733,7 +7780,27 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     if company_column is None:
         return False
 
+    detail_headers = {
+        _normalize_tariff_lookup_key(cell.value): cell.column
+        for cell in detail_sheet[1]
+        if cell.value is not None
+    }
+    detail_company_column = next(
+        (
+            detail_headers[_normalize_tariff_lookup_key(alias)]
+            for alias in ("Dağıtım Bölgesi", "Dağıtım Şirketi")
+            if _normalize_tariff_lookup_key(alias) in detail_headers
+        ),
+        None,
+    )
+    detail_energy_column = detail_headers.get(
+        _normalize_tariff_lookup_key("Aktif Enerji Tüketim (kWh)")
+    )
+    if detail_company_column is None or detail_energy_column is None:
+        return False
+
     own_source_headers = [
+        "Aktif Enerji Tüketim (kWh)",
         "Dağıtım Bedeli (TL)",
         "Güç Bedeli (TL)",
         "Güç Aşım Bedeli (TL)",
@@ -7746,7 +7813,7 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     if any(column is None for column in own_source_columns):
         return False
 
-    metric_headers = [
+    financial_metric_headers = [
         "Dağıtım Bedeli (TL)",
         "Güç Bedeli (TL)",
         "Güç Aşım Bedeli (TL)",
@@ -7755,11 +7822,12 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
         "KDV (TL)",
         "Toplam (TL)",
     ]
+    metric_headers = ["Aktif Enerji Tüketim (kWh)", *financial_metric_headers]
     summary_last_row = summary_sheet.max_row
     distribution_formulas = {
         row_index: [
             summary_sheet.cell(row_index, column).value
-            for column in range(2, 2 + len(metric_headers))
+            for column in range(2, 2 + len(financial_metric_headers))
         ]
         for row_index in range(2, summary_last_row + 1)
     }
@@ -7770,13 +7838,27 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
         distribution_column = 2 + metric_index * 3
         summary_sheet.cell(1, distribution_column, f"{metric_header} | Dağıtım")
         summary_sheet.cell(1, distribution_column + 1, f"{metric_header} | Bizim Kestiğimiz")
-        summary_sheet.cell(1, distribution_column + 2, f"{metric_header} | Fark")
+        summary_sheet.cell(
+            1,
+            distribution_column + 2,
+            f"{metric_header} | Dağıtım - Bizim Kestiğimiz Fark",
+        )
 
     comparison_sheet_ref = "'" + comparison_sheet.title.replace("'", "''") + "'"
     last_comparison_row = max(comparison_sheet.max_row, 2)
     company_letter = get_column_letter(company_column)
     company_range = (
         f"{comparison_sheet_ref}!${company_letter}$2:${company_letter}${last_comparison_row}"
+    )
+    detail_sheet_ref = "'" + detail_sheet.title.replace("'", "''") + "'"
+    last_detail_row = max(detail_sheet.max_row, 2)
+    detail_company_letter = get_column_letter(detail_company_column)
+    detail_company_range = (
+        f"{detail_sheet_ref}!${detail_company_letter}$2:${detail_company_letter}${last_detail_row}"
+    )
+    distribution_energy_range = (
+        f"{detail_sheet_ref}!${get_column_letter(detail_energy_column)}$2:"
+        f"${get_column_letter(detail_energy_column)}${last_detail_row}"
     )
     own_metric_ranges = [
         f"{comparison_sheet_ref}!${get_column_letter(column)}$2:${get_column_letter(column)}${last_comparison_row}"
@@ -7785,7 +7867,15 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     number_format = '#,##0.00;[Red]-#,##0.00;"-"'
     for row_index in range(2, summary_last_row + 1):
         distribution_values = distribution_formulas[row_index]
-        for metric_index, distribution_value in enumerate(distribution_values):
+        summary_sheet.cell(
+            row_index,
+            2,
+            f'=IF($A{row_index}="Bilinmeyen dağıtım şirketi",'
+            f'SUMIF({detail_company_range},"",{distribution_energy_range})+'
+            f'SUMIF({detail_company_range},"nan",{distribution_energy_range}),'
+            f'SUMIF({detail_company_range},$A{row_index},{distribution_energy_range}))',
+        )
+        for metric_index, distribution_value in enumerate(distribution_values, start=1):
             distribution_column = 2 + metric_index * 3
             summary_sheet.cell(
                 row_index,
@@ -7802,12 +7892,15 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
             )
 
         # KDV matrahı, KDV ve toplam aynı karşılaştırma kalemlerinden hesaplanır.
-        vat_base_column = 15
-        vat_column = 18
-        total_column = 21
+        vat_base_metric_index = len(own_source_headers)
+        vat_column_metric_index = vat_base_metric_index + 1
+        total_metric_index = vat_column_metric_index + 1
+        vat_base_column = 2 + vat_base_metric_index * 3 + 1
+        vat_column = 2 + vat_column_metric_index * 3 + 1
+        total_column = 2 + total_metric_index * 3 + 1
         fee_references = "+".join(
             f"{get_column_letter(column)}{row_index}"
-            for column in (3, 6, 9, 12)
+            for column in (6, 9, 12, 15)
         )
         summary_sheet.cell(row_index, vat_base_column, f"={fee_references}")
         summary_sheet.cell(row_index, vat_column, f"={get_column_letter(vat_base_column)}{row_index}*0.2")
@@ -7817,10 +7910,16 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
             f"={fee_references}+{get_column_letter(vat_column)}{row_index}",
         )
         # Rebuild the distribution total against the paired layout's distribution columns.
+        distribution_fee_columns = (5, 8, 11, 14)
+        distribution_vat_column = 2 + vat_column_metric_index * 3
+        distribution_total_column = 2 + total_metric_index * 3
         summary_sheet.cell(
             row_index,
-            20,
-            f"=B{row_index}+E{row_index}+H{row_index}+K{row_index}+Q{row_index}",
+            distribution_total_column,
+            "=" + "+".join(
+                f"{get_column_letter(column)}{row_index}"
+                for column in (*distribution_fee_columns, distribution_vat_column)
+            ),
         )
 
         for metric_index in range(len(metric_headers)):
@@ -7833,7 +7932,7 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
                 f"={get_column_letter(distribution_column)}{row_index}-"
                 f"{get_column_letter(own_column)}{row_index}",
             )
-        for column in range(2, 23):
+        for column in range(2, 26):
             cell = summary_sheet.cell(row_index, column)
             cell.number_format = number_format
             cell.alignment = Alignment(horizontal="right", vertical="center")
@@ -7846,7 +7945,7 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     difference_fill = PatternFill(fill_type="solid", fgColor="FCE4D6")
     difference_font = Font(color="9C0006")
     distribution_header_fill = PatternFill(fill_type="solid", fgColor="305496")
-    for column in range(1, 23):
+    for column in range(1, 26):
         cell = summary_sheet.cell(1, column)
         cell.font = header_font
         if column == 1 or column % 3 == 2:
@@ -7858,21 +7957,21 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     for row_index in range(2, summary_sheet.max_row + 1):
         summary_sheet.row_dimensions[row_index].height = 22
-        for column in range(1, 23):
+        for column in range(1, 26):
             cell = summary_sheet.cell(row_index, column)
             cell.border = body_border
             if row_index % 2 == 0:
                 cell.fill = alternate_fill
 
     summary_sheet.freeze_panes = "B2"
-    summary_sheet.auto_filter.ref = f"A1:V{summary_sheet.max_row}"
+    summary_sheet.auto_filter.ref = f"A1:Y{summary_sheet.max_row}"
     summary_sheet.sheet_view.showGridLines = False
     summary_sheet.sheet_view.zoomScale = 85
     summary_sheet.row_dimensions[1].height = 54
     summary_sheet.column_dimensions["A"].width = 30
-    for column in range(2, 23):
+    for column in range(2, 26):
         summary_sheet.column_dimensions[get_column_letter(column)].width = 24
-    for column in range(2, 23):
+    for column in range(2, 26):
         if column % 3 == 1 and summary_sheet.max_row >= 2:
             summary_sheet.conditional_formatting.add(
                 f"{get_column_letter(column)}2:{get_column_letter(column)}{summary_sheet.max_row}",

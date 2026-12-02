@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP_SOURCE = ROOT / "06-Haziran"
 REQUIREMENTS = APP_SOURCE / "requirements.txt"
-PACKAGE_VERSION = "1.3.10"
+PACKAGE_VERSION = "1.3.11"
 PACKAGE_NAME = f"SKF-Yerel-Paket-{PACKAGE_VERSION}"
 _configured_output = Path(os.environ.get("SKF_PACKAGE_OUTPUT_DIR", "dist"))
 OUTPUT_DIR = (
@@ -40,6 +40,7 @@ APP_FILES = (
     "new_mapping_parser.py",
     "run.py",
     "CK_Enerji_-_Yatay.png",
+    "CK_Enerji_-_Yatay_Cropped.png",
     "SKF Başlıkları.xlsx",
     "FaturaDigerEkKalemBedelAktarim_2026_11_10_17_51.xlsx",
     "_PortalAdmin_Uploads_Content_FastAccess_0bd2da5220923.xlsx",
