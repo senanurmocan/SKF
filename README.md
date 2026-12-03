@@ -1,4 +1,4 @@
-# SKF Fatura Veri Portalı
+# CK Enerji SKF Veri Portalı
 
 Türkiye'deki 21 elektrik dağıtım bölgesinden gelen fatura çalışma kitaplarını
 standartlaştırıp analiz eden, Excel çıktısı üreten Streamlit uygulaması.

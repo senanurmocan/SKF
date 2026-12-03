@@ -123,7 +123,7 @@ def get_local_ip():
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='EDAŞ Fatura Portalı Launcher')
+    parser = argparse.ArgumentParser(description='CK Enerji SKF Veri Portalı Launcher')
     parser.add_argument('--lan', action='store_true',
                         help='LAN erişimi aç (0.0.0.0), XSRF korumalı')
     parser.add_argument('--lan-open', action='store_true',
@@ -139,7 +139,7 @@ def main() -> int:
     address = '0.0.0.0' if (args.lan or args.lan_open) else '127.0.0.1'
 
     print("=" * 70)
-    print(f"⚡ EDAŞ Fatura Portalı başlatılıyor...")
+    print(f"⚡ CK Enerji SKF Veri Portalı başlatılıyor...")
 
     if args.lan or args.lan_open:
         local_ip = get_local_ip()

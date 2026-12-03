@@ -1,4 +1,4 @@
-"""CK Enerji EDAŞ fatura veri çıkarma ve analiz portalı."""
+"""CK Enerji SKF Veri Portalı."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-APP_VERSION = "v1.3.11"
+APP_VERSION = "v1.3.12"
 SYSTEM_USAGE_FILE_DEFAULT = BASE_DIR / "_PortalAdmin_Uploads_Content_FastAccess_0bd2da5220923.xlsx"
 SYSTEM_USAGE_FILE_PREFERENCE = BASE_DIR / "config" / "system_usage_file.json"
 LOCAL_PACKAGE_DOWNLOAD_URL = (
@@ -61,7 +61,7 @@ def uses_browser_file_inputs() -> bool:
 
 
 st.set_page_config(
-    page_title=f"CK Enerji - EDAŞ Fatura Veri Portalı {APP_VERSION}",
+    page_title=f"CK Enerji SKF Veri Portalı {APP_VERSION}",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -172,6 +172,59 @@ def inject_copy_shortcut_guard() -> None:
             };
             parentDocument.addEventListener('keydown', copyGuard, true);
             parentDocument.__ckEnerjiCopyGuardInstalled = true;
+        })();
+        </script>
+        """,
+        height=0,
+    )
+
+
+def inject_sidebar_scroll_guard() -> None:
+    """Keep the sidebar scroll position while its resize handle is dragged."""
+    components.html(
+        """
+        <script>
+        (() => {
+            const doc = window.parent.document;
+            if (doc.__ckSidebarScrollGuardInstalled) return;
+            doc.__ckSidebarScrollGuardInstalled = true;
+
+            let resizeState = null;
+            const scrollContainer = (sidebar) => {
+                const candidates = [sidebar, ...sidebar.querySelectorAll('*')];
+                return candidates.find((element) => {
+                    const style = window.parent.getComputedStyle(element);
+                    return /(auto|scroll)/.test(style.overflowY) &&
+                        element.scrollHeight > element.clientHeight + 1;
+                });
+            };
+            const restore = () => {
+                if (!resizeState) return;
+                const sidebar = doc.querySelector('[data-testid="stSidebar"]');
+                const container = sidebar && scrollContainer(sidebar);
+                if (container) container.scrollTop = resizeState.top;
+            };
+            doc.addEventListener('pointerdown', (event) => {
+                const sidebar = doc.querySelector('[data-testid="stSidebar"]');
+                if (!sidebar) return;
+                const bounds = sidebar.getBoundingClientRect();
+                if (Math.abs(event.clientX - bounds.right) > 12 ||
+                    event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+                const container = scrollContainer(sidebar);
+                if (container) resizeState = { top: container.scrollTop };
+            }, true);
+            doc.addEventListener('pointermove', () => {
+                if (resizeState) window.parent.requestAnimationFrame(restore);
+            }, true);
+            const finish = () => {
+                if (!resizeState) return;
+                window.parent.requestAnimationFrame(() => {
+                    restore();
+                    resizeState = null;
+                });
+            };
+            doc.addEventListener('pointerup', finish, true);
+            doc.addEventListener('pointercancel', finish, true);
         })();
         </script>
         """,
@@ -379,8 +432,7 @@ def inject_corporate_css() -> None:
             }
             /* Expander (Islem Loglari) */
             [data-testid="stExpander"],
-            [data-testid="stExpander"] summary,
-            [data-testid="stExpander"] div {
+            [data-testid="stExpander"] summary {
                 background-color: #252535 !important;
                 color: #D0D8E8 !important;
             }
@@ -506,12 +558,12 @@ def inject_corporate_css() -> None:
         "--ck-blue: #78A7E8; --ck-orange: #F09A5B; --ck-green: #86C36A; "
         "--ck-text: #E6EDF6; --ck-muted: #A6B2C2; --ck-canvas: #151C26; "
         "--ck-surface: #1D2734; --ck-sidebar: #19222E; --ck-control: #222E3D; "
-        "--ck-hover: #2A394B; --ck-border: #344255; --ck-shadow: 0 10px 28px rgba(0,0,0,.18);"
+        "--ck-hover: #2A394B; --ck-border: #344255; --ck-table-heading: #E6EDF6; --ck-shadow: 0 10px 28px rgba(0,0,0,.18);"
         if dark_mode else
         "--ck-blue: #305496; --ck-orange: #ED7D31; --ck-green: #5F963E; "
         "--ck-text: #263447; --ck-muted: #66758A; --ck-canvas: #F4F6FA; "
         "--ck-surface: #FFFFFF; --ck-sidebar: #F7F9FC; --ck-control: #FFFFFF; "
-        "--ck-hover: #EFF4FA; --ck-border: #E1E7EF; --ck-shadow: 0 10px 28px rgba(38,52,71,.07);"
+        "--ck-hover: #EFF4FA; --ck-border: #E1E7EF; --ck-table-heading: #102C5C; --ck-shadow: 0 10px 28px rgba(38,52,71,.07);"
     )
     st.markdown(
         """
@@ -532,6 +584,14 @@ def inject_corporate_css() -> None:
         }
         [data-testid="stSidebar"] > div:first-child { padding: .35rem .9rem 1.35rem; }
         [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .72rem; }
+        [data-testid="stSidebar"] .st-key-sidebar_dark_mode_control {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: .45rem .6rem;
+            border-radius: 10px;
+            background: var(--ck-sidebar);
+        }
         [data-testid="stSidebar"] [data-testid="stImage"] {
             margin: .1rem 0 .7rem;
             padding: .85rem 1rem;
@@ -1266,7 +1326,8 @@ def inject_corporate_css() -> None:
         }
         .ck-preview-table-wrap {
             width: 100%;
-            overflow-x: auto;
+            max-height: 420px;
+            overflow: auto;
             border: 1px solid color-mix(in srgb, var(--ck-blue) 12%, var(--ck-border));
             border-radius: 12px;
             background: var(--ck-surface);
@@ -1287,7 +1348,7 @@ def inject_corporate_css() -> None:
         }
         .ck-preview-table th {
             background: color-mix(in srgb, var(--ck-blue) 7%, var(--ck-surface));
-            color: #102C5C;
+            color: var(--ck-table-heading);
             font-size: 1.02rem;
             font-weight: 820;
             border-bottom: 2px solid color-mix(in srgb, var(--ck-blue) 24%, var(--ck-border));
@@ -1487,6 +1548,52 @@ def inject_corporate_css() -> None:
         """.replace("THEME_TOKENS", theme_tokens),
         unsafe_allow_html=True,
     )
+
+    if dark_mode:
+        st.markdown(
+            """
+            <style>
+            [data-testid="stSidebar"] .st-key-sidebar_logo [data-testid="stImage"] img {
+                filter: drop-shadow(1px 0 0 #FFFFFF)
+                        drop-shadow(-1px 0 0 #FFFFFF)
+                        drop-shadow(0 1px 0 #FFFFFF)
+                        drop-shadow(0 -1px 0 #FFFFFF);
+            }
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_distribution) .st-key-select_distribution_folder div.stButton > button,
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-select_our_invoice_file div.stButton > button,
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_distribution) .st-key-browser_upload_shell_distribution [data-testid="stFileUploaderDropzone"],
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-browser_upload_shell_invoice [data-testid="stFileUploaderDropzone"] {
+                background: #305496 !important;
+                border-color: #305496 !important;
+                color: #FFFFFF !important;
+                box-shadow: none !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has([class*="st-key-clear_upload_"]) :is(div.stButton > button, [data-testid="stFileUploaderDropzone"]),
+            [data-testid="stSidebar"] :is(div[class*="st-key-select_eno_file_selected"], div[class*="st-key-select_reconciliation_consumption_file_selected"], div[class*="st-key-select_ges_production_file_selected"]) button {
+                background: #305496 !important;
+                border-color: #305496 !important;
+                box-shadow: none !important;
+                color: #FFFFFF !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has([class*="st-key-clear_upload_"]) [data-testid="stFileUploaderDropzone"] button {
+                background: transparent !important;
+                border: 0 !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has([class*="st-key-clear_upload_"]) [data-testid="stFileUploaderDropzone"] button::after,
+            [data-testid="stSidebar"] div.stButton > button :is(p, span, div),
+            [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button :is(p, span, svg),
+            [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button :is(p, span, svg),
+            [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button :is(p, span, svg) {
+                color: #FFFFFF !important;
+                fill: currentColor !important;
+            }
+            [data-testid="stSidebar"] div.stButton > button :is(p, span, div) {
+                background: transparent !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 def select_folder_via_dialog(dialog_title: str) -> str | None:
@@ -1717,6 +1824,14 @@ def render_html_preview_table(source_df: pd.DataFrame) -> str:
         f"<thead><tr>{header_cells}</tr></thead>"
         f"<tbody>{''.join(body_rows)}</tbody></table></div>"
     )
+
+
+def render_preview_dataframe(source_df: pd.DataFrame, **options: Any) -> None:
+    """Use the same dark table appearance across all preview panels."""
+    if st.session_state.get("dark_mode", False):
+        st.markdown(render_html_preview_table(source_df), unsafe_allow_html=True)
+    else:
+        st.dataframe(style_preview_dataframe(source_df), **options)
 
 
 def percentile_90(values: Iterable[float]) -> float:
@@ -8567,6 +8682,12 @@ def render_sidebar() -> tuple[str, str, str | None, bool]:
         with st.sidebar.container(key="sidebar_logo"):
             _, logo_center, _ = st.columns([1, 4, 1], gap="small")
             logo_center.image(logo_path.read_bytes(), width="stretch")
+    with st.sidebar.container(key="sidebar_dark_mode_control"):
+        st.toggle(
+            "🌙 Karanlık Mod",
+            key="dark_mode",
+            on_change=remember_dark_mode_preference,
+        )
     with st.sidebar.expander(
         "\U0001F4C1 Veri Kaynaklar\u0131",
         expanded=not bool(st.session_state.get("processing_done")),
@@ -8656,14 +8777,6 @@ def render_sidebar() -> tuple[str, str, str | None, bool]:
             )
         else:
             st.success("Verileriniz %100 yerelde işlenmektedir, ETSO kodları gizlidir.")
-
-        st.divider()
-        with st.container(key="sidebar_dark_mode_control"):
-            st.toggle(
-                "🌙 Karanlık Mod",
-                key="dark_mode",
-                on_change=remember_dark_mode_preference,
-            )
 
     return (
         "" if only_our_invoice_data else root_folder,
@@ -9149,8 +9262,8 @@ def render_analysis_panel(
         st.markdown('<div id="distribution-preview"></div>', unsafe_allow_html=True)
         with st.container(key="distribution_only_preview"):
             with st.expander("Birle\u015ftirilmi\u015f Da\u011f\u0131t\u0131m SKF \u00d6nizlemesi", expanded=True):
-                st.dataframe(
-                    style_preview_dataframe(format_dataframe_for_ui(raw_df)),
+                render_preview_dataframe(
+                    format_dataframe_for_ui(raw_df),
                     width="stretch",
                     hide_index=True,
                     height=420,
@@ -9181,8 +9294,8 @@ def render_analysis_panel(
         st.markdown('<div id="invoice-only-preview"></div>', unsafe_allow_html=True)
         with st.container(key="invoice_only_preview"):
             with st.expander("Bizim Kesti\u011fimiz 2 \u00d6nizleme", expanded=True):
-                st.dataframe(
-                    style_preview_dataframe(format_dataframe_for_ui(raw_df)),
+                render_preview_dataframe(
+                    format_dataframe_for_ui(raw_df),
                     width="stretch",
                     hide_index=True,
                     height=420,
@@ -9301,8 +9414,8 @@ def render_analysis_panel(
                         f"{format_turkish_integer(unique_etso_count)} ETSO, "
                         f"{format_turkish_integer(len(gap_df))} da\u011f\u0131t\u0131m fatura kayd\u0131nda olup kesin faturalarda bulunamad\u0131."
                     )
-                    st.dataframe(
-                        style_preview_dataframe(format_dataframe_for_ui(gap_df)),
+                    render_preview_dataframe(
+                        format_dataframe_for_ui(gap_df),
                         hide_index=True,
                         width="stretch",
                         height=420,
@@ -9322,8 +9435,8 @@ def render_analysis_panel(
                 "Ekrandaki ETSO kodlar\u0131 maskelidir. \u0130ndirilen Excel, kaynak ETSO kodlar\u0131n\u0131 "
                 "de\u011fi\u015ftirmeden korur."
             )
-            st.dataframe(
-                style_preview_dataframe(display_df),
+            render_preview_dataframe(
+                display_df,
                 width="stretch",
                 hide_index=True,
                 height=420,
@@ -9372,8 +9485,8 @@ def render_analysis_panel(
                     "Tarife Grubu yaln\u0131z Sanayi, Ticarethane veya Mesken; AG OG yaln\u0131z AG veya OG olabilir. "
                     "Tan\u0131mlanamayan kaynak de\u011ferleri \u00e7\u0131kt\u0131dan bo\u015f b\u0131rak\u0131ld\u0131."
                 )
-                st.dataframe(
-                    style_preview_dataframe(pd.DataFrame(category_validation_warnings)),
+                render_preview_dataframe(
+                    pd.DataFrame(category_validation_warnings),
                     hide_index=True,
                     use_container_width=True,
                     row_height=36,
@@ -9538,8 +9651,8 @@ def render_download_workbook_preview(
                 f"Toplam {format_turkish_integer(total_rows)} kay\u0131t; ilk "
                 f"{format_turkish_integer(len(preview_df))} kay\u0131t g\u00f6steriliyor."
             )
-            st.dataframe(
-                style_preview_dataframe(format_dataframe_for_ui(preview_df)),
+            render_preview_dataframe(
+                format_dataframe_for_ui(preview_df),
                 width="stretch",
                 hide_index=True,
                 height=420,
@@ -9798,6 +9911,7 @@ def main() -> None:
             st.session_state.get("_dark_mode_preference", False)
         )
     inject_copy_shortcut_guard()
+    inject_sidebar_scroll_guard()
     inject_corporate_css()
     download_only_web = os.name != "nt"
     if download_only_web:
@@ -9842,7 +9956,7 @@ def main() -> None:
     header_left, header_right = st.columns([5, 2], gap="small", vertical_alignment="top")
     with header_left:
         st.markdown(
-            f'<div class="ck-title">\u26a1 CK Enerji EDA\u015e Fatura Veri Portal\u0131 <span class="ck-version">{APP_VERSION}</span></div>',
+            f'<div class="ck-title">\u26a1 CK Enerji SKF Veri Portal\u0131 <span class="ck-version">{APP_VERSION}</span></div>',
             unsafe_allow_html=True,
         )
         st.markdown(
