@@ -172,6 +172,53 @@ def records(worksheet):
     return [dict(zip(headers, row)) for row in values]
 
 
+@pytest.mark.parametrize("uploaded, expected", [
+    ("Sanayi Tarifesi", "Sanayi"),
+    ("Kamu İhale - Mesken Tarifesi", "Mesken"),
+    ("İletim - EK TL", "İletim"),
+    ("Mesken - EK TL", "Mesken"),
+])
+def test_actual_mapping_workbook_tariff_corrections(uploaded, expected):
+    path = app.BASE_DIR / "SKF Başlıkları.xlsx"
+    _, corrections, error = app.load_region_our_invoice_mapping(str(path))
+    assert error is None
+    tariffs = corrections[app._normalize_tariff_lookup_key("Tarife Grubu")]
+    assert tariffs[app._normalize_tariff_lookup_key(uploaded)] == expected
+
+
+@pytest.mark.parametrize("filename,expected", [
+    ("BOĞAZİÇİ.xlsx", 37), ("bogazici.xlsx", 37),
+    ("bogazıcı.xlsx", 37), ("başka.xlsx", 12),
+])
+def test_bogazici_kamureak_corrections_are_added_by_etso(staged_inputs, filename, expected):
+    headers = REGION_HEADERS + ["Parent ID", "Düzeltme Tutarı"]
+    rows = [
+        region_row() + ["KAMUREAK", 10],
+        region_row() + ["kamureak", 15],
+        region_row(SECOND_ETSO) + ["OTHER", 500],
+        region_row(**{"Fatura Segmenti  Muhasebe İptal Tarihi": "iptal"}) + ["KAMUREAK", 1000],
+    ]
+    _, workbook = run_invoice(staged_inputs, filename, excel_bytes(headers, rows))
+    try:
+        first, second = records(workbook["Bizim Kestiğimiz 2"])
+        assert first["Reaktif Bedel (TL)"] == expected
+        assert second["Reaktif Bedel (TL)"] == 6
+    finally:
+        workbook.close()
+
+
+def test_bogazici_management_adds_correction(staged_inputs):
+    headers = MANAGEMENT_HEADERS + ["Parent ID", "Düzeltme Tutarı"]
+    rows = [row + ["KAMUREAK", 12] for row in management_rows()]
+    _, workbook = run_invoice(staged_inputs, "Boğaziçi.xlsx", excel_bytes(headers, rows))
+    try:
+        first, second, _ = records(workbook["Bizim Kestiğimiz 2"])
+        assert first["Reaktif Bedel (TL)"] == 12
+        assert second["Reaktif Bedel (TL)"] == 15
+    finally:
+        workbook.close()
+
+
 @pytest.mark.parametrize("filename", ["rasgele ad.xlsx", "Bölge İcmal diye adlandırılmış.xlsx"])
 def test_original_invoice_management_survives_browser_upload_and_renaming(staged_inputs, filename):
     result, workbook = run_invoice(

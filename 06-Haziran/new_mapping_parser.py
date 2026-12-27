@@ -131,8 +131,8 @@ def parse_mapping_file(file_path):
             'aktif_enerji_toplam': 'P + R (Boğaziçi, Uludağ, Yeşilırmak)',
             'duplicate_handling': 'Max for sözleşme/güç, sum for others',
             'akdeniz_parentheses': 'Eksi değerler parantez içi',
-            'akedas_tl_raporu': 'TL_Raporu dosyaları alınmalı',
-            'uludağ_5_dosya': 'Sadece 4008-TL dosyası',
+            'akedas_tl_raporu': 'Adında TL bulunan dosyalar alınmalı',
+            'uludağ_5_dosya': 'Adında TL bulunan dosyalar',
             'reaktif_tenzil': 'AD + AF toplamı (Trakya için sadece AF)',
         }
     }
@@ -147,6 +147,20 @@ def parse_mapping_file(file_path):
     
     # Başlıklar sheetini oku
     df_headers = pd.read_excel(file_path, sheet_name="Başlıklar", header=None)
+    # Yeni toplam alanı eski ikili sütun düzeninin arasına eklenmiştir.
+    # İşareti saklayıp bu çifti çıkararak diğer alanların konumlarını koru.
+    total_energy_values = None
+    total_energy_letters = None
+    if not df_headers.empty:
+        total_columns = [i for i, value in enumerate(df_headers.iloc[0])
+                         if _mapping_text(value) == 'Toplam Aktif Enerji Tüketim (kWh)']
+        if total_columns:
+            total_col = total_columns[0]
+            total_energy_values = df_headers.iloc[:, total_col].copy()
+            if total_col + 1 < len(df_headers.columns):
+                total_energy_letters = df_headers.iloc[:, total_col + 1].copy()
+            df_headers = df_headers.drop(columns=[c for c in (total_col, total_col + 1) if c in df_headers.columns])
+            df_headers.columns = range(len(df_headers.columns))
     
     # Mevcut en güncel Notlar sayfasını tercih et; eski mapping dosyalarıyla uyumluluğu koru.
     notlar_sheets = ["Notlar 9", "Notlar 8", "Notlar 7", "Notlar 6", "Notlar 5", "Notlar 4", "Notlar 3", "Notlar 2", "Notlar 1", "Notlar"]
@@ -246,6 +260,15 @@ def parse_mapping_file(file_path):
             'extended_field_metadata': [],
             'column_map': {}
         }
+        if total_energy_values is not None:
+            marker = _mapping_text(total_energy_values.iloc[row_idx])
+            region_mapping['active_energy_sum'] = bool(
+                marker and marker.casefold().replace('ı', 'i').replace('i\u0307', 'i') == 'toplayip'
+            )
+            if not region_mapping['active_energy_sum']:
+                letter = _mapping_text(total_energy_letters.iloc[row_idx]) if total_energy_letters is not None else None
+                region_mapping['toplam_aktif_enerji'] = marker
+                region_mapping['toplam_aktif_enerji_index'] = excel_column_letter_to_index(letter)
 
         # Her bölgenin kendi satırındaki gerçek kaynak başlıklarını kullan.
         # Böylece örneğin Osmangazi için jenerik "Güç kW" yerine "Baglanti Gucu" eşleşir.
@@ -470,8 +493,8 @@ def apply_note_rules(mapping, region_name):
     3. Aktif enerji toplam: P + R (Boğaziçi, Uludağ, Yeşilırmak)
     4. Duplicate handling: Max for sözleşme/güç, sum for others
     5. Akdeniz: Eksi değerler parantez içi
-    6. AKEDAŞ: TL_Raporu dosyaları
-    7. Uludağ: 4008-TL dosyası
+    6. AKEDAŞ: Adında TL bulunan dosyalar
+    7. Uludağ: Adında TL bulunan dosyalar
     8. Reaktif Tenzil: AD + AF (Trakya için sadece AF)
     """
     rules = {
@@ -494,18 +517,19 @@ def apply_note_rules(mapping, region_name):
     
     # Rule #3: Aktif enerji toplam (P + R)
     active_energy_regions = ['Boğaziçi EDAŞ', 'Uludağ EDAŞ', 'Yeşilırmak EDAŞ']
-    if region_name in active_energy_regions:
+    region_mapping = mapping['regions'].get(region_name, {})
+    if region_mapping.get('active_energy_sum', region_name in active_energy_regions):
         rules['active_energy_rule'] = 'P + R sum'
     
     # Rule #5: Akdeniz eksi değerler parantez içi
     if region_name == 'Akdeniz EDAŞ':
         rules['akdeniz_parentheses'] = True
     
-    # Rule #6: AKEDAŞ TL_Raporu
+    # Rule #6: AKEDAS TL
     if region_name == 'AKEDAŞ':
         rules['akedas_tl_raporu'] = True
     
-    # Rule #7: Uludağ 4008-TL
+    # Rule #7: Uludag TL
     if region_name == 'Uludağ EDAŞ':
         rules['uludağ_specific'] = True
     
@@ -537,19 +561,10 @@ def get_column_index_from_letter(column_letter, region_mapping):
 
 
 def extract_file_filter(region_name, rules, filename):
-    """
-    Region-specific file filtering
-    
-    AKEDAŞ: TL_Raporu içeren dosyalar
-    Uludağ: Sadece 4008-TL dosyası
-    """
-    if rules['akedas_tl_raporu']:
-        return 'TL_Raporu' in filename
-    
-    if rules['uludağ_specific']:
-        return '4008' in filename and 'TL' in filename and 'KWH' not in filename.upper()
-    
-    return True  # Default: include all files
+    """For AKEDAS and Uludag, accept filenames containing TL, case-insensitively."""
+    if rules['akedas_tl_raporu'] or rules['uludağ_specific']:
+        return 'TL' in filename.upper()
+    return True
 
 
 if __name__ == "__main__":

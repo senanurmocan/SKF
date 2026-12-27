@@ -63,9 +63,8 @@ DOSYA KEŞFİ, SEÇİMİ VE FORMAT TESPİTİ
 * Desteklenen uzantılar case-insensitive ``.xls/.xlsx/.xml/.html``; ``~$``
   geçici Excel dosyaları atlanır. Dizin ve dosya sırası casefold ile
   deterministiktir.
-* AKEDAŞ'ta yalnız adında birebir ``TL_Raporu`` geçen dosyalar işlenir.
-* Uludağ'da adında ``4008`` ve ``TL`` bulunmalı; büyük harfe çevrilmiş adda
-  ``KWH`` bulunmamalıdır.
+* AKEDAŞ ve Uludağ'da adında büyük/küçük harf duyarsız ``TL`` bulunan
+  dosyalar işlenir.
 * Uzantıya tek başına güvenilmez: XML, HTML, ZIP/XLSX ve OLE2/XLS imzaları ilk
   baytlardan belirlenir. ``.xls`` uzantılı gerçek XML/HTML dosyaları ilgili
   yedek okuyucuya yönlendirilir.
@@ -115,7 +114,8 @@ ETSO, BÖLGE VE SAYI NORMALİZASYONU
 AKTİF ENERJİ KURALLARI
 ----------------------
 * Boğaziçi, Uludağ ve Yeşilırmak'ta, trafo sütunu çözülebiliyorsa
-  aktif enerji ``aktif_enerji + trafo_kaybı``; aksi halde yalnız aktiftir.
+  aktif enerji ``aktif_enerji + trafo_kaybı``; diğer bölgelerde mapping'deki
+  toplam aktif enerji sütunu kullanılır (eski mappinglerde yalnız aktiftir).
 * Notlar 12 #1: Sakarya EDAŞ aktif enerji her zaman ``Dağıtım Miktarı``
   (Sütun AR) başlığından gelir. Fallback kaldırıldı.
 * Agregasyon sonrası Yeşilırmak aktif toplamı yaklaşık sıfırsa ve grupta
@@ -483,7 +483,7 @@ def normalize_etso_kodu(etso_kodu):
 # Standart sütunlar
 STANDARD_COLUMNS = [
     'Dağıtım Bölgesi', 'Sayaç ID', 'ETSO Kodu', 'Müşteri', 'Tarife Grubu', 'AG OG',
-    'Terim', 'Güç (kW)', 'Kurulu Güç', 'Aktif Enerji Tüketim (kWh)',
+    'Terim', 'Güç (kW)', 'Kurulu Güç', 'Aktif Enerji T0', 'Trafo Kaybı', 'Toplam Aktif Enerji Tüketim (kWh)',
     'Dağıtım Bedeli (TL)', 'Güç Bedeli (TL)', 'Güç Aşım Bedeli (TL)',
     'Reaktif Bedel (TL)', 'KDV Matrahı (TL)', 'KDV', 'Toplam (TL)',
     'İlk Reaktif Bedeli (TL)', 'Sayax\'a Atılacak Tarife'
@@ -742,7 +742,9 @@ def read_xml_content(
                 'TERİM': cell_values[term_idx] if term_idx >= 0 and term_idx < len(cell_values) else None,
                 'Güç kW': guc_val,
                 'KURULU GÜÇ': kurulu_val,
-                'Aktif Enerji Tüketim (kWh)': (aktif_val + trafo_val) if pr_sum_rule and trafo_kaybi_idx >= 0 else aktif_val,
+                'Aktif Enerji T0': aktif_val,
+                'Trafo Kaybı': trafo_val if str(region_mapping.get('trafo_kaybı') or '').strip() not in ('', '-') and region_mapping.get('trafo_kaybı_index', -1) >= 0 and trafo_kaybi_idx >= 0 else None,
+                'Aktif Enerji Tüketim (kWh)': total_active_energy(cell_values, indices, region_mapping, aktif_val, trafo_val, pr_sum_rule, region_name),
                 'Dağıtım Bedeli(TL)': dagitim_val,
                 'Güç Bedeli(TL)': guc_bedeli_val,
                 'Güç Aşım Bedeli (TL)': guc_asim_val,
@@ -895,7 +897,9 @@ def read_html_content(
             'TERİM': row[term_idx] if term_idx >= 0 and term_idx < len(row) else None,
             'Güç kW': guc_val,
             'KURULU GÜÇ': kurulu_val,
-            'Aktif Enerji Tüketim (kWh)': (aktif_val + trafo_val) if pr_sum_rule and trafo_kaybi_idx >= 0 else aktif_val,
+            'Aktif Enerji T0': aktif_val,
+            'Trafo Kaybı': trafo_val if str(region_mapping.get('trafo_kaybı') or '').strip() not in ('', '-') and region_mapping.get('trafo_kaybı_index', -1) >= 0 and trafo_kaybi_idx >= 0 else None,
+            'Aktif Enerji Tüketim (kWh)': total_active_energy(row, indices, region_mapping, aktif_val, trafo_val, pr_sum_rule, region_name),
             'Dağıtım Bedeli(TL)': dagitim_val,
             'Güç Bedeli(TL)': guc_bedeli_val,
             'Güç Aşım Bedeli (TL)': guc_asim_val,
@@ -1258,6 +1262,8 @@ def resolve_column_indices(headers, region_mapping, sample_rows=None):
     fields = ['etso', 'musteri', 'tarife', 'ag_og', 'terim', 'güç_kw', 'kurulu_güç',
               'aktif_enerji', 'trafo_kaybı', 'dagitim_bedeli', 'güç_bedeli',
               'güç_aşım', 'reaktif', 'reaktif2', 'reaktif_tenzil', 'reaktif_tenzil2']
+    if 'toplam_aktif_enerji' in region_mapping:
+        fields.append('toplam_aktif_enerji')
     for field in (
         list(region_mapping.get('tazminat_fields', []))
         + list(region_mapping.get('standart_disi_fields', []))
@@ -1364,6 +1370,15 @@ def resolve_column_indices(headers, region_mapping, sample_rows=None):
         header_name = region_mapping.get(field)
         fixed_idx = region_mapping.get(f'{field}_index', -1)
         found_idx = -1
+
+        # Yeni şemada T0 ve toplam için belirtilen fiziksel sütun esastır;
+        # yinelenen veya farklı bir başlık başka sütunu seçtirmemeli.
+        configured_energy_field = field == 'toplam_aktif_enerji' or (
+            field == 'aktif_enerji' and 'active_energy_sum' in region_mapping
+        )
+        if configured_energy_field and 0 <= fixed_idx < len(headers):
+            resolved[field] = fixed_idx
+            continue
 
         if field in force_header_fields and cambibel_category_index >= 0:
             found_idx = cambibel_category_index
@@ -1549,6 +1564,16 @@ def extract_value_from_row(row, column_index, field_name=None, region_name=None)
     return 0
 
 
+def total_active_energy(row, indices, region_mapping, active_value, trafo_value, sum_rule, region_name):
+    """Toplamı hesapla veya mapping'de belirtilen toplam sütunundan oku."""
+    if sum_rule:
+        return active_value + trafo_value
+    if 'toplam_aktif_enerji' in region_mapping:
+        index = indices.get('toplam_aktif_enerji', -1)
+        return extract_value_from_row(row, index, field_name='aktif_enerji', region_name=region_name) if index >= 0 else None
+    return active_value
+
+
 def load_mapping():
     """SKF Başlıkları.xlsx'den mapping'i yükle"""
     wb = openpyxl.load_workbook(MAPPING_FILE)
@@ -1663,12 +1688,23 @@ def read_excel_content(
             # eşleştir, sabit sütun harfine güvenme. Birincil mapping'in eşleşme
             # kalitesini alternatif ile karşılaştır ve daha iyi olanı seç.
             if alt_region_mapping:
-                primary_score = sum(1 for v in indices.values() if v >= 0)
+                def mapping_score(mapping, resolved):
+                    # Fixed-column fallbacks alone do not identify a source layout.
+                    # Prefer mappings whose actual source headers match.
+                    matches = sum(
+                        1 for field, index in resolved.items()
+                        if 0 <= index < len(headers)
+                        and mapping.get(field) not in (None, '', '-')
+                        and normalize_header(mapping[field]) == normalize_header(headers[index])
+                    )
+                    return (matches, sum(1 for index in resolved.values() if index >= 0))
+
+                primary_score = mapping_score(active_mapping, indices)
                 alt_indices = resolve_column_indices(
                     headers, alt_region_mapping, sample_rows=sample_rows
                 )
-                alt_score = sum(1 for v in alt_indices.values() if v >= 0)
-                
+                alt_score = mapping_score(alt_region_mapping, alt_indices)
+
                 if alt_score > primary_score:
                     active_mapping = alt_region_mapping
                     indices = alt_indices
@@ -1718,7 +1754,10 @@ def read_excel_content(
             trafo_kaybi_idx = indices['trafo_kaybı']
 
             # P+R aktif enerji kuralı kontrolü
-            pr_sum_rule = region_mapping.get('rules', {}).get('active_energy_rule') == 'P + R sum'
+            pr_sum_rule = active_mapping.get(
+                'active_energy_sum',
+                region_mapping.get('rules', {}).get('active_energy_rule') == 'P + R sum',
+            )
 
             norm_rn = normalize_region_name(region_name or '', to_format='reference')
             reaktif_fields, ilk_reaktif_fields = resolve_reactive_field_groups(
@@ -1781,7 +1820,9 @@ def read_excel_content(
                     'TERİM': row[term_idx] if term_idx >= 0 and term_idx < len(row) else None,
                     'Güç kW': guc_val,
                     'KURULU GÜÇ': kurulu_val,
-                    'Aktif Enerji Tüketim (kWh)': (aktif_val + trafo_val) if pr_sum_rule and trafo_kaybi_idx >= 0 else aktif_val,
+                    'Aktif Enerji T0': aktif_val,
+                    'Trafo Kaybı': trafo_val if str(active_mapping.get('trafo_kaybı') or '').strip() not in ('', '-') and active_mapping.get('trafo_kaybı_index', -1) >= 0 and trafo_kaybi_idx >= 0 else None,
+                    'Aktif Enerji Tüketim (kWh)': total_active_energy(row, indices, active_mapping, aktif_val, trafo_val, pr_sum_rule, region_name),
                     'Dağıtım Bedeli(TL)': dagitim_val,
                     'Güç Bedeli(TL)': guc_bedeli_val,
                     'Güç Aşım Bedeli (TL)': guc_asim_val,
@@ -1894,7 +1935,9 @@ def read_excel_content(
                     'TERİM': row[term_idx] if term_idx >= 0 and term_idx < len(row) else None,
                     'Güç kW': guc_val,
                     'KURULU GÜÇ': kurulu_val,
-                    'Aktif Enerji Tüketim (kWh)': (aktif_val + trafo_val) if pr_sum_rule and trafo_kaybi_idx >= 0 else aktif_val,
+                    'Aktif Enerji T0': aktif_val,
+                    'Trafo Kaybı': trafo_val if str(region_mapping.get('trafo_kaybı') or '').strip() not in ('', '-') and region_mapping.get('trafo_kaybı_index', -1) >= 0 and trafo_kaybi_idx >= 0 else None,
+                    'Aktif Enerji Tüketim (kWh)': total_active_energy(row, indices, region_mapping, aktif_val, trafo_val, pr_sum_rule, region_name),
                     'Dağıtım Bedeli(TL)': dagitim_val,
                     'Güç Bedeli(TL)': guc_bedeli_val,
                     'Güç Aşım Bedeli (TL)': guc_asim_val,
@@ -2147,7 +2190,7 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
             alt_region_mapping['rules'] = rules
 
         for fname, fpath in excel_files:
-            # Region-specific file filtering (AKEDAŞ: TL_Raporu, Uludağ: 4008-TL)
+            # Region-specific file filtering (AKEDAS and Uludag: TL)
             if not extract_file_filter(region, rules, fname):
                 print(f"  {fname}: Dosya filtre ile atlandı (region: {region})")
                 continue
@@ -2488,8 +2531,8 @@ def process_all_regions(base_path=None, mapping_file_path=None, status_callback=
         merged = records[0].copy()
         
         active_sum_fields = list(SUM_FIELDS)
-        for optional_field in EXTENDED_SUM_FIELDS:
-            if any(optional_field in source_record for source_record in records):
+        for optional_field in [*EXTENDED_SUM_FIELDS, 'Aktif Enerji T0', 'Trafo Kaybı']:
+            if any(source_record.get(optional_field) is not None for source_record in records):
                 active_sum_fields.append(optional_field)
 
         for field in active_sum_fields:
@@ -2854,6 +2897,8 @@ def _merge_eno_collisions(records, converted_record_ids, direct_eic_record_ids):
         preferred_rows = sorted(group, key=quality, reverse=True)
         merged = preferred_rows[0].copy()
         totals = {field: 0.0 for field in sum_fields}
+        component_fields = [field for field in ('Aktif Enerji T0', 'Trafo Kaybı') if any(row.get(field) is not None for row in group)]
+        component_totals = {field: 0.0 for field in component_fields}
         seen_vectors = set()
         for row in group:
             values = tuple(number(row.get(field)) for field in sum_fields)
@@ -2863,7 +2908,10 @@ def _merge_eno_collisions(records, converted_record_ids, direct_eic_record_ids):
             seen_vectors.add(signature)
             for field, value in zip(sum_fields, values):
                 totals[field] += value
+            for field in component_fields:
+                component_totals[field] += number(row.get(field))
         merged.update(totals)
+        merged.update(component_totals)
 
         for field in MAX_FIELDS:
             values = [number(row.get(field)) for row in group if has_text(row.get(field))]
@@ -3047,14 +3095,16 @@ def save_to_excel(data, filepath):
             row.get('TERİM', ''),
             _format_guc_kw(row.get('Güç kW', '')),
             row.get('KURULU GÜÇ', ''),
+            row.get('Aktif Enerji T0', row.get('Aktif Enerji Tüketim (kWh)', '')),
+            0 if row.get('Trafo Kaybı') is None or str(row.get('Trafo Kaybı')).strip() in ('', '-', '–', '—') else row['Trafo Kaybı'],
             row.get('Aktif Enerji Tüketim (kWh)', ''),
             row.get('Dağıtım Bedeli(TL)', ''),
             row.get('Güç Bedeli(TL)', ''),
             row.get('Güç Aşım Bedeli (TL)', ''),
             row.get('Reaktif Bedel (TL)', ''),
-            f"=K{idx}+L{idx}+M{idx}+N{idx}",
-            f"=O{idx}*0.2",
-            f"=O{idx}+P{idx}+R{idx}",
+            f"=M{idx}+N{idx}+O{idx}+P{idx}",
+            f"=Q{idx}*0.2",
+            f"=Q{idx}+R{idx}+T{idx}",
             row.get('İlk Reaktif', ''),                  # R: İlk Reaktif Bedeli (TL)
             row.get("Sayax'a Atılacak Tarife", '')       # S: Sayax'a Atılacak Tarife
         ]
@@ -3077,7 +3127,7 @@ def save_to_excel(data, filepath):
 
         # Number Formatting:
         # A(1), D(4), E(5), F(6), G(7), S(19) -> General
-        for c in [1, 4, 5, 6, 7, 19]:
+        for c in [1, 4, 5, 6, 7, 21]:
             if c <= len(output_columns):
                 ws.cell(idx, c).number_format = 'General'
 
@@ -3086,8 +3136,12 @@ def save_to_excel(data, filepath):
         ws.cell(idx, 3).number_format = '0'
 
         # H(8)..R(18) -> Virgül Stili (Güç, Kurulu, Aktif, Bedeller, KDV Matrahı, KDV, Toplam)
-        for c in range(8, 19):
+        for c in range(8, 21):
             ws.cell(idx, c).number_format = COMMA_STYLE_FORMAT
+
+        # Tüketim ve kayıp sütunlarında sıfır dahil aynı sayı biçimini göster.
+        for c in (10, 11, 12):
+            ws.cell(idx, c).number_format = '#,##0.00;[Red]-#,##0.00;0.00'
 
         if extended_output_enabled:
             for c in range(len(STANDARD_COLUMNS) + 1, len(output_columns) + 1):

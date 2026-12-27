@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-APP_VERSION = "v1.3.12"
+APP_VERSION = "v1.3.13"
 SYSTEM_USAGE_FILE_DEFAULT = BASE_DIR / "_PortalAdmin_Uploads_Content_FastAccess_0bd2da5220923.xlsx"
 SYSTEM_USAGE_FILE_PREFERENCE = BASE_DIR / "config" / "system_usage_file.json"
 LOCAL_PACKAGE_DOWNLOAD_URL = (
@@ -715,6 +715,12 @@ def inject_corporate_css() -> None:
         }
         .st-key-browser_upload_shell_reconciliation [data-testid="stFileUploaderDropzone"] button::after {
             content: "⚖️ Uzlaştırma Tüketim";
+        }
+        .st-key-browser_upload_shell_invoice_aoptf [data-testid="stFileUploaderDropzone"] button::after {
+            content: "📄 Fatura AOPTF";
+        }
+        .st-key-browser_upload_shell_reconciliation_aoptf [data-testid="stFileUploaderDropzone"] button::after {
+            content: "📄 Uzlaştırma AOPTF";
         }
         .st-key-browser_upload_shell_eno [data-testid="stFileUploaderDropzone"] button::after {
             content: "📄 Kesin Liste";
@@ -1464,6 +1470,8 @@ def inject_corporate_css() -> None:
         }
         [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button,
         [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button,
+        [data-testid="stSidebar"] div[class*="st-key-select_invoice_aoptf_file_selected"] button,
+        [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_aoptf_file_selected"] button,
         [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button {
             border-color: #83C392 !important;
             background: #E2F2E5 !important;
@@ -1473,6 +1481,8 @@ def inject_corporate_css() -> None:
         }
         [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button :is(span, p, svg),
         [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button :is(span, p, svg),
+        [data-testid="stSidebar"] div[class*="st-key-select_invoice_aoptf_file_selected"] button :is(span, p, svg),
+        [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_aoptf_file_selected"] button :is(span, p, svg),
         [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button :is(span, p, svg) {
             color: #236B36 !important;
             fill: #236B36 !important;
@@ -1481,6 +1491,8 @@ def inject_corporate_css() -> None:
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-browser_upload_shell_invoice [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_eno) .st-key-browser_upload_shell_eno [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation) .st-key-browser_upload_shell_reconciliation [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice_aoptf) .st-key-browser_upload_shell_invoice_aoptf [data-testid="stFileUploaderDropzone"],
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation_aoptf) .st-key-browser_upload_shell_reconciliation_aoptf [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_ges_production) .st-key-browser_upload_shell_ges_production [data-testid="stFileUploaderDropzone"] {
             border-color: #83C392 !important;
             background: #E2F2E5 !important;
@@ -1490,6 +1502,8 @@ def inject_corporate_css() -> None:
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice) .st-key-browser_upload_shell_invoice [data-testid="stFileUploaderDropzone"] button::after,
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_eno) .st-key-browser_upload_shell_eno [data-testid="stFileUploaderDropzone"] button::after,
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation) .st-key-browser_upload_shell_reconciliation [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_invoice_aoptf) .st-key-browser_upload_shell_invoice_aoptf [data-testid="stFileUploaderDropzone"] button::after,
+        [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_reconciliation_aoptf) .st-key-browser_upload_shell_reconciliation_aoptf [data-testid="stFileUploaderDropzone"] button::after,
         [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(.st-key-clear_upload_ges_production) .st-key-browser_upload_shell_ges_production [data-testid="stFileUploaderDropzone"] button::after {
             color: #236B36 !important;
             font-weight: 720 !important;
@@ -1569,7 +1583,7 @@ def inject_corporate_css() -> None:
                 box-shadow: none !important;
             }
             [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has([class*="st-key-clear_upload_"]) :is(div.stButton > button, [data-testid="stFileUploaderDropzone"]),
-            [data-testid="stSidebar"] :is(div[class*="st-key-select_eno_file_selected"], div[class*="st-key-select_reconciliation_consumption_file_selected"], div[class*="st-key-select_ges_production_file_selected"]) button {
+            [data-testid="stSidebar"] :is(div[class*="st-key-select_eno_file_selected"], div[class*="st-key-select_reconciliation_consumption_file_selected"], div[class*="st-key-select_invoice_aoptf_file_selected"], div[class*="st-key-select_reconciliation_aoptf_file_selected"], div[class*="st-key-select_ges_production_file_selected"]) button {
                 background: #305496 !important;
                 border-color: #305496 !important;
                 box-shadow: none !important;
@@ -1583,6 +1597,8 @@ def inject_corporate_css() -> None:
             [data-testid="stSidebar"] div.stButton > button :is(p, span, div),
             [data-testid="stSidebar"] div[class*="st-key-select_eno_file_selected"] button :is(p, span, svg),
             [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_consumption_file_selected"] button :is(p, span, svg),
+            [data-testid="stSidebar"] div[class*="st-key-select_invoice_aoptf_file_selected"] button :is(p, span, svg),
+            [data-testid="stSidebar"] div[class*="st-key-select_reconciliation_aoptf_file_selected"] button :is(p, span, svg),
             [data-testid="stSidebar"] div[class*="st-key-select_ges_production_file_selected"] button :is(p, span, svg) {
                 color: #FFFFFF !important;
                 fill: currentColor !important;
@@ -2719,12 +2735,17 @@ def load_region_our_invoice_mapping(
                 or normalized_correction_header[2] != correction_header[2]
             ):
                 continue
+            previous_field_name = None
             for correction_row in rows[row_index + 1:]:
                 values = list(correction_row[:3])
                 values.extend([None] * (3 - len(values)))
                 field_name, uploaded_value, corrected_value = values
                 if field_name is None and uploaded_value is None and corrected_value is None:
                     break
+                if field_name is not None and str(field_name).strip():
+                    previous_field_name = field_name
+                else:
+                    field_name = previous_field_name
                 if field_name is None or uploaded_value is None or corrected_value is None:
                     continue
                 corrections.setdefault(
@@ -2739,11 +2760,20 @@ def load_region_our_invoice_mapping(
             workbook.close()
 
 
+def _is_bogazici_invoice(file_path: str) -> bool:
+    import unicodedata
+
+    name = unicodedata.normalize("NFKD", Path(file_path).name.casefold())
+    name = "".join(char for char in name if not unicodedata.combining(char))
+    return "bogazici" in name.replace("\u0131", "i")
+
+
 def add_region_invoice_summary_worksheet(
     report_workbook: Any,
     source_worksheet: Any,
     comparison_sheet_base: str,
     mapping_path: str | None,
+    include_kamureak: bool = False,
 ) -> dict[str, Any]:
     """Aggregate the regional invoice summary by ETSO and create the own-invoice view."""
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -2799,6 +2829,8 @@ def add_region_invoice_summary_worksheet(
                 return matching_columns[0]
         return None
 
+    parent_id_column = optional_source_column("Parent ID") if include_kamureak else None
+    correction_column = optional_source_column("D\u00fczeltme Tutar\u0131") if include_kamureak else None
     company_column = optional_source_column("Da\u011f\u0131t\u0131m B\u00f6lgesi", "Da\u011f\u0131t\u0131m \u015eirketi")
     cancellation_columns = [
         column
@@ -2869,6 +2901,12 @@ def add_region_invoice_summary_worksheet(
             },
         )
         aggregate["rows"] += 1
+        if parent_id_column and correction_column:
+            parent_id = source_worksheet.cell(row_index, parent_id_column).value
+            correction = source_worksheet.cell(row_index, correction_column).value
+            if str(parent_id or "").strip().casefold() == "kamureak" and correction not in (None, ""):
+                aggregate["sums"]["reactive_fee"] = aggregate["sums"].get("reactive_fee", 0.0) + safe_float(correction)
+                aggregate["sum_counts"]["reactive_fee"] = aggregate["sum_counts"].get("reactive_fee", 0) + 1
         for field in text_fields:
             value = source_worksheet.cell(row_index, source_columns[field_names[field]]).value
             if value is None or not str(value).strip():
@@ -3007,6 +3045,62 @@ def add_region_invoice_summary_worksheet(
         "region_invoice_etso_count": len(aggregates),
         "region_invoice_duplicate_row_count": included_source_row_count - len(aggregates),
     }
+
+
+def style_like_comparison(worksheet: Any) -> None:
+    """Karşılaştırma ile aynı sade başlık ve dolgusuz satır görünümü."""
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    header_fill = PatternFill(fill_type="solid", fgColor="D9D9D9")
+    empty_fill = PatternFill()
+    header_font = Font(name="Calibri", size=10, bold=True, color="1F1F1F")
+    body_font = Font(name="Calibri", size=10, color="1F1F1F")
+    header_side = Side(style="thin", color="808080")
+    header_border = Border(left=header_side, right=header_side, bottom=header_side)
+    body_side = Side(style="hair", color="A6A6A6")
+    body_border = Border(left=body_side, right=body_side, bottom=body_side)
+    header_alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    customer_column = None
+    for cell in worksheet[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.border = header_border
+        cell.alignment = header_alignment
+        if _normalize_tariff_lookup_key(cell.value) in {"musteri", "unvan"}:
+            customer_column = cell.column
+    for row in worksheet.iter_rows(min_row=2):
+        for cell in row:
+            cell.fill = empty_fill
+            cell.font = body_font
+            cell.border = body_border
+    if customer_column is not None:
+        worksheet.freeze_panes = f"{get_column_letter(customer_column + 1)}2"
+    worksheet.row_dimensions[1].height = 42
+    worksheet.sheet_view.showGridLines = False
+
+
+def style_summary_worksheet(worksheet: Any) -> None:
+    """Use a quiet, consistent presentation for both summary layouts."""
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
+    header_fill = PatternFill(fill_type="solid", fgColor="E8EEF5")
+    alternate_fill = PatternFill(fill_type="solid", fgColor="F7F9FC")
+    plain_fill = PatternFill(fill_type="solid", fgColor="FFFFFF")
+    header_font = Font(name="Calibri", size=10, bold=True, color="263B53")
+    body_font = Font(name="Calibri", size=10, color="263445")
+    body_border = Border(bottom=Side(style="hair", color="E2E8EF"))
+    for cell in worksheet[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.border = Border(bottom=Side(style="thin", color="CFD9E5"))
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    for row_index in range(2, worksheet.max_row + 1):
+        for cell in worksheet[row_index]:
+            cell.fill = alternate_fill if row_index % 2 == 0 else plain_fill
+            cell.font = body_font
+            cell.border = body_border
+    worksheet.sheet_view.showGridLines = False
 
 
 def beautify_output_worksheets(
@@ -3179,6 +3273,8 @@ def append_selected_invoice_file(
     mapping_path: str | None = None,
     system_usage_file: str | None = None,
     reconciliation_consumption_file: str | None = None,
+    invoice_aoptf_file: str | None = None,
+    reconciliation_aoptf_file: str | None = None,
 ) -> tuple[bytes, list[dict[str, Any]], list[str], int]:
     """Copy the selected invoice workbook and add tariff-based distribution amounts."""
     if not file_path:
@@ -3252,8 +3348,7 @@ def append_selected_invoice_file(
                 sheet_has_formulas = False
                 target_max_row = 0
 
-                for row in source_rows:
-                    row_index = row[0].row if row else target_max_row
+                for row_index, row in enumerate(source_rows, start=1):
                     row_has_values = False
                     for source_cell in row:
                         if source_cell.value is None:
@@ -3318,6 +3413,7 @@ def append_selected_invoice_file(
                         target_sheet,
                         "Bizim Kesti\u011fimiz 2" if sheet_number == 1 else f"Bizim Kesti\u011fimiz 2 {sheet_number}",
                         mapping_path,
+                        include_kamureak=_is_bogazici_invoice(file_path),
                     )
                 else:
                     calculation_stats = add_expected_distribution_charge_column(
@@ -3332,6 +3428,7 @@ def append_selected_invoice_file(
                         tariff_layout,
                         power_rate_error,
                         source_values_worksheet=source_values_worksheet,
+                        include_kamureak=_is_bogazici_invoice(file_path),
                     )
                 imported_sheets.append({
                     "file_path": file_path,
@@ -3399,6 +3496,7 @@ def append_selected_invoice_file(
                         target_sheet,
                         "Bizim Kesti\u011fimiz 2" if sheet_number == 1 else f"Bizim Kesti\u011fimiz 2 {sheet_number}",
                         mapping_path,
+                        include_kamureak=_is_bogazici_invoice(file_path),
                     )
                 else:
                     calculation_stats = add_expected_distribution_charge_column(
@@ -3412,6 +3510,7 @@ def append_selected_invoice_file(
                         tariff_rates,
                         tariff_layout,
                         power_rate_error,
+                        include_kamureak=_is_bogazici_invoice(file_path),
                     )
                 imported_sheets.append({
                     "file_path": file_path,
@@ -3487,6 +3586,7 @@ def append_selected_invoice_file(
                     target_sheet,
                     "Bizim Kestiğimiz 2",
                     mapping_path,
+                    include_kamureak=_is_bogazici_invoice(file_path),
                 )
             else:
                 calculation_stats = add_expected_distribution_charge_column(
@@ -3500,6 +3600,7 @@ def append_selected_invoice_file(
                     tariff_rates,
                     tariff_layout,
                     power_rate_error,
+                    include_kamureak=_is_bogazici_invoice(file_path),
                 )
             imported_sheets.append({
                 "file_path": file_path,
@@ -3594,6 +3695,16 @@ def append_selected_invoice_file(
                             "Karşılaştırma sayfası oluşturulamadı; eşleştirilecek fatura sayfası bulunamadı."
                         )
                     }
+                if comparison_summary_sheet_name and comparison_worksheet is not None:
+                    add_active_tl_worksheet(
+                        report_workbook, comparison_worksheet,
+                        [source["output_sheet_name"] for source in imported_sheets
+                         if source.get("output_sheet_name") and source.get("invoice_format") != "region_summary"],
+                        consumption_comparison_stats.get("our_vs_reconciliation_difference_rows", []),
+                        invoice_aoptf_file,
+                        reconciliation_aoptf_file,
+                        tariff_rates,
+                    )
                 if imported_sheets:
                     imported_sheets[0].update(consumption_source_stats)
                     imported_sheets[0]["reconciliation_consumption_by_etso"] = consumption_by_etso
@@ -3634,7 +3745,14 @@ def append_selected_invoice_file(
         beautify_output_worksheets(
             report_workbook,
             only_sheet_names=sheets_to_reformat,
+            skip_sheet_names={comparison_summary_sheet_name} if comparison_summary_sheet_name else None,
         )
+        if "Özet" in report_workbook.sheetnames:
+            style_summary_worksheet(report_workbook["Özet"])
+        for source in imported_sheets:
+            sheet_name = source.get("comparison_sheet_name")
+            if sheet_name in report_workbook.sheetnames:
+                style_like_comparison(report_workbook[sheet_name])
         report_workbook.calculation.calcMode = "auto"
         report_workbook.calculation.fullCalcOnLoad = True
         report_workbook.calculation.forceFullCalc = True
@@ -3664,6 +3782,7 @@ def add_our_invoice_comparison_worksheet(
     tariff_layout: dict[str, dict[str, Any]],
     power_rate_error: str | None = None,
     source_values_worksheet: Any | None = None,
+    include_kamureak: bool = False,
 ) -> dict[str, Any]:
     """Append the formula-driven comparison view beside each imported invoice sheet."""
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -3835,6 +3954,8 @@ def add_our_invoice_comparison_worksheet(
                 f'{worksheet_ref}!$U$2:$Y${lookup_end},5,FALSE),""))',
             )
 
+    parent_id_column = find_column("Parent ID") if include_kamureak else None
+    correction_column = find_column("D\u00fczeltme Tutar\u0131") if include_kamureak else None
     for row_index in range(2, last_row + 1):
         value_row = next(source_value_rows, None) if source_value_rows is not None else None
         for destination_column, source_column in source_column_map.items():
@@ -3873,6 +3994,13 @@ def add_our_invoice_comparison_worksheet(
             if destination_column == 5:
                 value = normalize_invoice_subscription_group(value)
             worksheet.cell(row_index, destination_column, value)
+
+        if parent_id_column and correction_column:
+            parent_id = source_worksheet.cell(row_index, parent_id_column).value
+            correction = source_worksheet.cell(row_index, correction_column).value
+            if str(parent_id or "").strip().casefold() == "kamureak" and correction not in (None, ""):
+                reactive_cell = worksheet.cell(row_index, 13)
+                reactive_cell.value = safe_float(reactive_cell.value) + safe_float(correction)
 
         tariff_value = worksheet.cell(row_index, 4).value
         tariff_info = tariff_layout.get(_normalize_tariff_lookup_key(tariff_value), {})
@@ -4411,6 +4539,7 @@ def add_reconciliation_consumption_columns(
                         **common,
                         "Bizim Kestiğimiz Tüketim (kWh)": own_number,
                         "Fark (kWh)": own_difference,
+                        "_comparison_row": row_index,
                     })
             if distribution_energy_column is not None:
                 distribution_value = resolve_cell_value(
@@ -4457,6 +4586,180 @@ def add_reconciliation_consumption_columns(
     }
 
 
+def add_active_tl_worksheet(
+    workbook: Any, comparison: Any, invoice_sheet_names: list[str],
+    difference_rows: list[dict[str, Any]],
+    invoice_aoptf_file: str | None = None,
+    reconciliation_aoptf_file: str | None = None,
+    tariff_rates: dict[str, float] | None = None,
+) -> None:
+    """List matched distribution invoices whose reconciliation difference exceeds 10 kWh."""
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    def columns(sheet: Any) -> dict[str, int]:
+        return {_normalize_tariff_lookup_key(cell.value): cell.column
+                for cell in sheet[1] if cell.value is not None}
+
+    comparison_columns = columns(comparison)
+    match_column = comparison_columns.get(_normalize_tariff_lookup_key("ETSO Eşleşmesi"))
+    if match_column is None:
+        return
+    reconciliation_aoptf_values: dict[str, set[Any]] = {}
+    if reconciliation_aoptf_file:
+        from openpyxl import load_workbook
+        source_workbook = load_workbook(reconciliation_aoptf_file, read_only=True, data_only=True)
+        try:
+            source = source_workbook.active
+            header = columns(source)
+            etso_column = header.get(_normalize_tariff_lookup_key("ETSO")) or header.get(_normalize_tariff_lookup_key("ETSO Kodu"))
+            aoptf_column = header.get(_normalize_tariff_lookup_key("AOPTF"))
+            if not etso_column or not aoptf_column:
+                raise ValueError("Uzlaştırma AOPTF dosyasında ETSO veya AOPTF başlığı bulunamadı.")
+            for row in source.iter_rows(min_row=2, values_only=True):
+                key = reconciliation_etso_key(row[etso_column - 1])
+                if key:
+                    reconciliation_aoptf_values.setdefault(key, set()).add(row[aoptf_column - 1])
+        finally:
+            source_workbook.close()
+    aoptf_values: dict[str, list[tuple[Any, Any]]] = {}
+    if invoice_aoptf_file:
+        from openpyxl import load_workbook
+        source_workbook = load_workbook(invoice_aoptf_file, read_only=True, data_only=True)
+        try:
+            source = source_workbook.active
+            header = columns(source)
+            source_columns = [header.get(_normalize_tariff_lookup_key(name)) for name in
+                              ("ETSO Kodu", "Agirlikli Ort PTF", "Tüketim (MWh)")]
+            if not all(source_columns):
+                raise ValueError("Fatura AOPTF dosyasında ETSO Kodu, Agirlikli Ort PTF veya Tüketim (MWh) başlığı bulunamadı.")
+            for row in source.iter_rows(min_row=2, values_only=True):
+                code, ptf, consumption = (row[index - 1] for index in source_columns)
+                key = reconciliation_etso_key(code)
+                if key:
+                    aoptf_values.setdefault(key, []).append((ptf, consumption))
+        finally:
+            source_workbook.close()
+    invoice_values: dict[str, list[tuple[Any, Any, Any]]] = {}
+    for name in invoice_sheet_names:
+        sheet = workbook[name]
+        header = columns(sheet)
+        etso = header.get(_normalize_tariff_lookup_key("ETSO")) or header.get(_normalize_tariff_lookup_key("ETSO Kodu"))
+        method = header.get(_normalize_tariff_lookup_key("Satış Yöntem"))
+        price = header.get(_normalize_tariff_lookup_key("Fiyat/X"))
+        yekdem = header.get(_normalize_tariff_lookup_key("Yekdem Fiyat"))
+        if not all((etso, method, price)):
+            continue
+        for row in range(2, sheet.max_row + 1):
+            key = reconciliation_etso_key(sheet.cell(row, etso).value)
+            if key:
+                invoice_values.setdefault(key, []).append((sheet.cell(row, method).value, sheet.cell(row, price).value, sheet.cell(row, yekdem).value if yekdem else None))
+
+    if "Aktif TL" in workbook.sheetnames:
+        del workbook["Aktif TL"]
+    sheet = workbook.create_sheet("Aktif TL")
+    sheet.append(["ETSO", "Müşteri", "Tarife Grubu", "Satış Yöntem", "Yüzde/TL", "Komisyon", "AOPTF", "Tüketim Mwh", "Birim Fiyat", "Uzlaştırma Tüketim Mwh", "Uzlaştırma AOPTF", "Birim Fiyat-2", "Fatura Yekdem", "Aktif TL", None, None, None, "Sistem Kullanım Bedeli (kr/kWh)", "Dağıtım Bedeli Hesaplama (TL)", "SKF Dağıtım Bedeli Farkı", "Sayaxa Atılacak Fark"])
+    for item in difference_rows:
+        row = item.get("_comparison_row")
+        if not row or abs(item["Fark (kWh)"]) <= 10:
+            continue
+        if _normalize_tariff_lookup_key(comparison.cell(row, match_column).value) != _normalize_tariff_lookup_key("Eşleşti"):
+            continue
+        key = reconciliation_etso_key(item.get("ETSO"))
+        values = invoice_values.get(key, [])
+        # Conflicting contracts cannot safely be assigned to an ETSO alone.
+        distinct = list(dict.fromkeys(values))
+        method, price, yekdem_value = distinct[0] if len(distinct) == 1 else (None, None, None)
+        method_key = _normalize_tariff_lookup_key(method)
+        if method_key == _normalize_tariff_lookup_key("SGÖF+X"):
+            unit = "YÜZDE"
+        elif method_key == _normalize_tariff_lookup_key("SGÖF+X (TL)"):
+            unit = "TL"
+        elif method_key == _normalize_tariff_lookup_key("SABİT"):
+            unit = "SABİT"
+        else:
+            unit = None
+        commission = price
+        if unit == "YÜZDE" and price is not None and str(price).strip() not in ("", "-"):
+            try:
+                commission = safe_float(price) / 100
+            except (ValueError, TypeError):
+                commission = None
+        ptf_rows = list(dict.fromkeys(aoptf_values.get(key, [])))
+        ptf, consumption = ptf_rows[0] if len(ptf_rows) == 1 else (None, None)
+        try:
+            aoptf = safe_float(ptf) * 1000 if ptf is not None and str(ptf).strip() not in ("", "-") else None
+        except (ValueError, TypeError):
+            aoptf = None
+        reconciliation_consumption = item.get("Uzlaştırma Tüketim (kWh)")
+        try:
+            reconciliation_mwh = safe_float(reconciliation_consumption) / 1000 if reconciliation_consumption is not None and str(reconciliation_consumption).strip() not in ("", "-") else None
+        except (ValueError, TypeError):
+            reconciliation_mwh = None
+        aoptf_matches = reconciliation_aoptf_values.get(key, set())
+        reconciliation_aoptf = next(iter(aoptf_matches)) if len(aoptf_matches) == 1 else None
+        output_row = sheet.max_row + 1
+        tariff_value = item.get("Tarife Grubu")
+        tariff_key = str(tariff_value).strip().casefold() if tariff_value is not None else ""
+        tariff_rate = (tariff_rates or {}).get(tariff_key)
+        def price_formula(aoptf_column: str) -> str:
+            return (f'=IF(E{output_row}="YÜZDE",({aoptf_column}{output_row}+M{output_row})*(1+F{output_row}),'
+                    f'{aoptf_column}{output_row}+M{output_row}+F{output_row})')
+        active_formula = (
+            f'=IF(AND(ISNUMBER(J{output_row}),ISNUMBER(L{output_row}),ISNUMBER(H{output_row}),ISNUMBER(I{output_row})),'
+            f'J{output_row}*L{output_row}-H{output_row}*I{output_row},"")'
+        )
+        distribution_formula = f'=(J{output_row}*R{output_row}*10)-(H{output_row}*R{output_row}*10)'
+        distribution_difference_column = comparison_columns.get(
+            _normalize_tariff_lookup_key("Dağıtım - Bizim Kestiğimiz Dağıtım Bedeli Farkı (TL)")
+        )
+        distribution_difference = None
+        comparison_etso_column = comparison_columns.get(_normalize_tariff_lookup_key("ETSO"))
+        if distribution_difference_column is not None and comparison_etso_column is not None and distribution_difference_column >= comparison_etso_column:
+            first_column = get_column_letter(comparison_etso_column)
+            last_column = get_column_letter(distribution_difference_column)
+            source_sheet = comparison.title.replace("'", "''")
+            lookup_range = f"'{source_sheet}'!${first_column}$2:${last_column}${max(comparison.max_row, 2)}"
+            result_index = distribution_difference_column - comparison_etso_column + 1
+            lookup = f'VLOOKUP(A{output_row},{lookup_range},{result_index},FALSE)'
+            distribution_difference = f'=IFERROR(IF(ISNUMBER({lookup}),{lookup},""),"")'
+        sayax_formula = f'=T{output_row}-S{output_row}'
+        sheet.append([item.get("ETSO"), item.get("Müşteri"), tariff_value, method, unit, commission, aoptf, consumption, price_formula("G"), reconciliation_mwh, reconciliation_aoptf, price_formula("K"), yekdem_value, active_formula, None, None, None, tariff_rate, distribution_formula, distribution_difference, sayax_formula])
+        for column in (*range(6, 15), 18, 19, 20, 21):
+            sheet.cell(output_row, column).number_format = '#,##0.00;-#,##0.00;0.00'
+        if unit == "YÜZDE":
+            sheet.cell(sheet.max_row, 6).number_format = '0.00%'
+    for cell in sheet[1]:
+        if cell.value is None:
+            continue
+        cell.font = Font(bold=True, color="1F1F1F")
+        cell.fill = PatternFill("solid", fgColor="D9E2F3")
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for column_indexes, header_color, body_color in (
+        ((7, 8, 9, 13), "BDD7EE", "EAF3F8"),
+        ((10, 11, 12), "F4B183", "FCEBDD"),
+    ):
+        for column in column_indexes:
+            sheet.cell(1, column).fill = PatternFill("solid", fgColor=header_color)
+            for row in range(2, sheet.max_row + 1):
+                sheet.cell(row, column).fill = PatternFill("solid", fgColor=body_color)
+    for index, width in enumerate((24, 45, 24, 24, 15, 18, 18, 18, 18, 18, 26, 22, 18, 20), 1):
+        sheet.column_dimensions[get_column_letter(index)].width = width
+    for column in ("O", "P", "Q"):
+        sheet.column_dimensions[column].width = 4
+    sheet.column_dimensions["R"].width = 30
+    sheet.column_dimensions["S"].width = 32
+    sheet.column_dimensions["T"].width = 30
+    sheet.column_dimensions["U"].width = 25
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = f"A1:U{sheet.max_row}"
+    from openpyxl.worksheet.filters import FilterColumn
+    sheet.auto_filter.filterColumn = [FilterColumn(colId=index, hiddenButton=True) for index in (14, 15, 16)]
+    workbook.calculation.calcMode = "auto"
+    workbook.calculation.fullCalcOnLoad = True
+    workbook.calculation.forceFullCalc = True
+
+
 def add_reconciliation_only_comparison_worksheet(
     report_workbook: Any,
     invoice_sheet_names: list[str],
@@ -4482,6 +4785,8 @@ def add_reconciliation_only_comparison_worksheet(
         "Dağıtım - Uzlaştırma Tüketim Farkı (kWh)", "ETSO Eşleşmesi",
     ]
     header_colors = ["D9E2F3", "D9E2F3", "D9E2F3", "D9B38C", "D9B38C", "F4B183", "F4B183", "FFD966", "FFD966", "FFF2CC"]
+    headers.append("Durum")
+    header_colors.append("D9B38C")
     include_status = bool(status_by_etso)
     if include_status:
         headers.append("Taslak/Kesin Durumu")
@@ -4579,8 +4884,11 @@ def add_reconciliation_only_comparison_worksheet(
                 except (TypeError, ValueError):
                     pass
         worksheet.cell(output_row, 9, "-")
+        invoice_status_column = find_source_column(source_headers, "Durum", "Status")
+        invoice_status = source.cell(source_row, invoice_status_column).value if invoice_status_column else None
+        worksheet.cell(output_row, 11, invoice_status if invoice_status not in (None, "") else "-")
         if include_status:
-            worksheet.cell(output_row, 11, (status_by_etso or {}).get(code, "-") if code else "-")
+            worksheet.cell(output_row, 12, (status_by_etso or {}).get(code, "-") if code else "-")
         for column in range(1, len(headers) + 1):
             cell = worksheet.cell(output_row, column)
             cell.alignment = Alignment(vertical="center")
@@ -4592,7 +4900,7 @@ def add_reconciliation_only_comparison_worksheet(
     worksheet.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(1, len(rows) + 1)}"
     worksheet.sheet_view.showGridLines = True
     worksheet.row_dimensions[1].height = 48
-    column_widths = [28, 23, 42, 28, 25, 30, 24, 39, 39, 24]
+    column_widths = [28, 23, 42, 28, 25, 30, 24, 39, 39, 24, 18]
     if include_status:
         column_widths.append(22)
     for column, width in enumerate(column_widths, start=1):
@@ -5617,6 +5925,45 @@ def load_reconciliation_consumption_from_output(
 
 
 
+def load_confirmed_invoice_consumption_for_report(
+    report_bytes: bytes, sources: list[dict[str, Any]],
+) -> dict[str, float | None]:
+    """Aggregate only invoice rows explicitly marked Kesin for the consumption report."""
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(io.BytesIO(report_bytes), read_only=True, data_only=True)
+    confirmed: dict[str, float | None] = {}
+    found_status = False
+    try:
+        for source in sources:
+            name = source.get("output_sheet_name")
+            if not name or name not in workbook.sheetnames:
+                continue
+            sheet = workbook[name]
+            headers = {
+                _normalize_tariff_lookup_key(cell.value): cell.column
+                for cell in next(sheet.iter_rows(min_row=1, max_row=1), ())
+                if cell.value is not None
+            }
+            etso = headers.get("etso") or headers.get("etsokodu")
+            status = headers.get("durum") or headers.get("status")
+            consumption = headers.get(_normalize_tariff_lookup_key("Aktif Enerji Tüketim (kWh)"))
+            if not all((etso, status, consumption)):
+                continue
+            found_status = True
+            for row in sheet.iter_rows(min_row=2, max_col=max(etso, status, consumption), values_only=True):
+                if _normalize_tariff_lookup_key(row[status - 1]) != "kesin":
+                    continue
+                code = reconciliation_etso_key(row[etso - 1])
+                if code:
+                    _add_optional_consumption_aggregate(confirmed, code, _optional_consumption_number(row[consumption - 1]))
+    finally:
+        workbook.close()
+    if not found_status:
+        raise ValueError("Tüketim farkı raporu için fatura sayfasında ETSO, Durum ve Aktif Enerji Tüketim (kWh) başlıkları gereklidir.")
+    return confirmed
+
+
 def build_ges_consumption_difference_rows(
     production_by_etso: dict[str, float | None],
     invoice_consumption_by_etso: dict[str, float | None],
@@ -5885,8 +6232,12 @@ def prepare_ges_consumption_difference_report(
                     company_by_etso,
                     tariff_group_by_etso,
                 )
+                confirmed_invoices = load_confirmed_invoice_consumption_for_report(report_bytes, report_sources)
+                rows = [row for row in rows if row.get("ETSO") in confirmed_invoices]
+                for row in rows:
+                    row["Düzenlenen Fatura Tüketimi (kWh)"] = confirmed_invoices[row["ETSO"]]
                 if not rows:
-                    raise ValueError("Kar\u015f\u0131la\u015ft\u0131r\u0131lacak ETSO verisi bulunamad\u0131.")
+                    raise ValueError("Tüketim farkı raporu için kesin fatura kaydı bulunamadı.")
                 st.session_state["consumption_report_bytes"] = build_ges_consumption_difference_report(rows)
                 st.session_state["consumption_report_error"] = None
         except Exception as error:
@@ -6289,7 +6640,7 @@ def add_invoice_distribution_comparison_worksheet(
         "term": ("Terim Tipi", "TERİM", "Terim"),
         "connection": ("Bağlantı Tipi", "AG OG"),
         "power": ("Güç kW", "Güç (kW)", "Güç kWh"),
-        "energy": ("Aktif Enerji Tüketim (kWh)",),
+        "energy": ("Toplam Aktif Enerji Tüketim (kWh)", "Aktif Enerji Tüketim (kWh)"),
         "distribution_fee": ("Dağıtım Bedeli (TL)", "Dağıtım Bedeli(TL)"),
         "power_fee": ("Güç Bedeli (TL)", "Güç Bedeli(TL)"),
         "power_overrun_fee": ("Güç Aşım Bedeli (TL)",),
@@ -6407,18 +6758,27 @@ def add_invoice_distribution_comparison_worksheet(
     confirmed_invoice_status_available = invoice_comparison_sheet_count > 0 and invoice_status_complete
     distribution_missing_confirmed_invoice_rows: list[dict[str, Any]] | None = None
     if confirmed_invoice_status_available:
-        distribution_missing_confirmed_invoice_rows = []
+        missing_by_etso: dict[str, dict[str, Any]] = {}
+        energy_by_etso: dict[str, float | None] = {}
         for distribution_row_index in range(2, detail_sheet.max_row + 1):
             code = etso_key(detail_sheet.cell(distribution_row_index, detail_column_map["etso"]).value)
             if not code or code in confirmed_etso_codes:
                 continue
-            distribution_missing_confirmed_invoice_rows.append({
+            _add_optional_consumption_aggregate(
+                energy_by_etso, code,
+                _optional_consumption_number(detail_sheet.cell(distribution_row_index, detail_column_map["energy"]).value),
+            )
+            if code in missing_by_etso:
+                continue
+            missing_by_etso[code] = {
                 "Da\u011f\u0131t\u0131m B\u00f6lgesi": detail_sheet.cell(distribution_row_index, detail_column_map["company"]).value,
                 "ETSO Kodu": detail_sheet.cell(distribution_row_index, detail_column_map["etso"]).value,
                 "M\u00fc\u015fteri": detail_sheet.cell(distribution_row_index, detail_column_map["customer"]).value,
                 "Tarife Grubu": detail_sheet.cell(distribution_row_index, detail_column_map["tariff"]).value if detail_column_map["tariff"] is not None else "-",
-                "Aktif Enerji T\u00fcketim (kWh)": detail_sheet.cell(distribution_row_index, detail_column_map["energy"]).value,
-            })
+            }
+        for code, row in missing_by_etso.items():
+            row["Aktif Enerji T\u00fcketim (kWh)"] = energy_by_etso[code]
+        distribution_missing_confirmed_invoice_rows = list(missing_by_etso.values())
     isk_sanayi_key = _normalize_tariff_lookup_key("\u0130SK Sanayi")
     comparisons.sort(
         key=lambda comparison: _normalize_tariff_lookup_key(
@@ -6503,6 +6863,15 @@ def add_invoice_distribution_comparison_worksheet(
             if distribution_column is not None:
                 numeric_columns.add(distribution_column)
         value_columns[own_key] = (own_column, distribution_column, difference_column)
+    # Fatura Yönetimi ayrıntısında dağıtım tarife grubu, abone grubu ile
+    # yinelenir. Bölge icmalinde karşılaştırma için görünür kalmalıdır.
+    if not any(name in region_summary_sheet_names for name in comparison_sheet_names):
+        distribution_tariff_column = value_columns["tariff"][1]
+        if distribution_tariff_column is not None:
+            worksheet.column_dimensions[get_column_letter(distribution_tariff_column)].hidden = True
+    headers.append("Durum")
+    header_roles.append("ours")
+    status_output_column = len(headers)
     headers.append("ETSO Eşleşmesi")
     header_roles.append("match")
     hidden_abone_distribution_column = None
@@ -6518,24 +6887,18 @@ def add_invoice_distribution_comparison_worksheet(
         cell.font = Font(name="Calibri", size=10, bold=True, color="1F1F1F")
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         role = header_roles[column - 1]
-        fill_color = {
-            "identity": "D9E2F3",
-            "ours": "D9B38C",
-            "distribution": "F4B183",
-            "difference": "FFD966",
-            "match": "FFF2CC",
-        }[role]
+        fill_color = {"distribution": "F4B183", "difference": "FFD966"}.get(role, "D9D9D9")
         cell.fill = PatternFill(fill_type="solid", fgColor=fill_color)
+        cell.border = Border(
+            left=Side(style="thin", color="808080"),
+            right=Side(style="thin", color="808080"),
+            bottom=Side(style="thin", color="808080"),
+        )
 
-    thin_gray = Side(style="thin", color="D9E1F2")
-    body_border = Border(bottom=thin_gray)
+    thin_gray = Side(style="hair", color="A6A6A6")
+    body_border = Border(left=thin_gray, right=thin_gray, bottom=thin_gray)
     body_alignment = Alignment(vertical="center")
-    body_fills = {
-        "ours": PatternFill(fill_type="solid", fgColor="F2E6D9"),
-        "distribution": PatternFill(fill_type="solid", fgColor="FCE4D6"),
-        "difference": PatternFill(fill_type="solid", fgColor="FFF2CC"),
-    }
-    mismatch_fill = PatternFill(fill_type="solid", fgColor="FFFF00")
+    body_font = Font(name="Calibri", size=10, color="1F1F1F")
     tariff_group_mismatches: list[dict[str, Any]] = []
     subscription_group_mismatches: list[dict[str, Any]] = []
 
@@ -6601,7 +6964,6 @@ def add_invoice_distribution_comparison_worksheet(
             target_cell.value = value
 
     for output_row, (invoice_sheet, invoice_row, invoice_columns, match_status, distribution_row) in enumerate(comparisons, start=2):
-        mismatched_columns: set[int] = set()
         is_region_summary_input = invoice_sheet.title in region_summary_sheet_names
         invoice_company = invoice_sheet.cell(invoice_row, invoice_columns["company"]).value
         invoice_company_present = (
@@ -6635,6 +6997,10 @@ def add_invoice_distribution_comparison_worksheet(
             worksheet.cell(output_row, 1, "Bilinmeyen Dağıtım Şirketi")
         write_source_value(worksheet.cell(output_row, 2), invoice_sheet, invoice_row, invoice_columns["etso"])
         write_source_value(worksheet.cell(output_row, 3), invoice_sheet, invoice_row, invoice_columns["customer"])
+        if invoice_columns.get("status") is not None:
+            write_source_value(worksheet.cell(output_row, status_output_column), invoice_sheet, invoice_row, invoice_columns["status"])
+        else:
+            worksheet.cell(output_row, status_output_column, "-")
 
         for _, _, _, own_key, distribution_key in specs:
             own_column, distribution_column, difference_column = value_columns[own_key]
@@ -6681,10 +7047,6 @@ def add_invoice_distribution_comparison_worksheet(
                 )
             )
             if source_values_mismatch:
-                mismatched_columns.add(own_column)
-                if distribution_column is not None:
-                    mismatched_columns.add(distribution_column)
-
                 if own_key == "tariff":
                     mismatch_customer = invoice_sheet.cell(
                         invoice_row,
@@ -6789,26 +7151,21 @@ def add_invoice_distribution_comparison_worksheet(
             cell = worksheet.cell(output_row, column)
             cell.alignment = body_alignment
             cell.border = body_border
-            body_fill = None if column == 4 else body_fills.get(header_roles[column - 1])
-            if body_fill is not None:
-                cell.fill = body_fill
+            cell.font = body_font
             if cell.value is None or (isinstance(cell.value, str) and not cell.value.strip()):
                 cell.value = "-"
             if column in numeric_columns:
                 cell.number_format = '#,##0.00;[Red]-#,##0.00;0.00'
-        for column in mismatched_columns:
-            worksheet.cell(output_row, column).fill = mismatch_fill
-
-    worksheet.freeze_panes = "E2"
+    worksheet.freeze_panes = "D2"
     worksheet.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(1, len(comparisons) + 1)}"
     worksheet.sheet_view.showGridLines = False
-    worksheet.row_dimensions[1].height = 54
-    widths = [28, 23, 42]
+    worksheet.row_dimensions[1].height = 42
+    widths = [20, 23, 56]
     for _, _, difference_header, _, _ in specs:
-        widths.extend((23, 25))
+        widths.extend((19, 20))
         if difference_header:
-            widths.append(30)
-    widths.append(22)
+            widths.append(24)
+    widths.extend((16, 20))
     for column, width in enumerate(widths, start=1):
         worksheet.column_dimensions[get_column_letter(column)].width = width
 
@@ -7376,6 +7733,47 @@ def build_fee_difference_transfer_workbook(
             resolved_cells[cell_key] = resolved
             return resolved
 
+        # The Aktif TL sheet contains Excel formulas without cached results in
+        # freshly generated workbooks. Compute their inputs here so the export
+        # does not depend on opening the workbook in Excel first.
+        active_distribution_by_etso: dict[str, float | None] = {}
+        if "Aktif TL" in source_workbook.sheetnames:
+            active_sheet = source_workbook["Aktif TL"]
+            active_headers = header_columns(active_sheet)
+            active_etso_col = find_column(active_headers, "ETSO")
+            active_invoice_col = find_column(active_headers, "Tüketim Mwh")
+            active_reconciliation_col = find_column(active_headers, "Uzlaştırma Tüketim Mwh")
+            active_rate_col = find_column(active_headers, "Sistem Kullanım Bedeli (kr/kWh)")
+            distribution_col = find_column(comparison_headers, "Dağıtım - Bizim Kestiğimiz Dağıtım Bedeli Farkı (TL)", "Dağıtım Bedeli Fark")
+            if not all((active_etso_col, active_invoice_col, active_reconciliation_col, active_rate_col, distribution_col)):
+                raise ValueError("Aktif TL dağıtım bedeli hesabı için gerekli sütunlar bulunamadı.")
+            comparison_by_etso: dict[str, int] = {}
+            for comparison_row in range(2, comparison_sheet.max_row + 1):
+                code = reconciliation_etso_key(comparison_sheet.cell(comparison_row, comparison_etso_column).value)
+                if code:
+                    comparison_by_etso.setdefault(code, comparison_row)
+            for active_row in range(2, active_sheet.max_row + 1):
+                code = reconciliation_etso_key(active_sheet.cell(active_row, active_etso_col).value)
+                if not code:
+                    continue
+                active_distribution_by_etso[code] = None
+                comparison_row = comparison_by_etso.get(code)
+                if comparison_row is None:
+                    continue
+                source_difference = resolve_cell(comparison_sheet, comparison_row, distribution_col)
+                if source_difference is None or (isinstance(source_difference, str) and source_difference.strip() in {"", "-", "–", "—"}):
+                    continue
+                try:
+                    raw_invoice = active_sheet.cell(active_row, active_invoice_col).value
+                    raw_reconciliation = active_sheet.cell(active_row, active_reconciliation_col).value
+                    raw_rate = active_sheet.cell(active_row, active_rate_col).value
+                    invoice = 0.0 if raw_invoice is None else float(raw_invoice)
+                    reconciliation = 0.0 if raw_reconciliation is None else float(raw_reconciliation)
+                    rate = 0.0 if raw_rate is None else float(raw_rate)
+                    active_distribution_by_etso[code] = float(source_difference) - (reconciliation * rate * 10 - invoice * rate * 10)
+                except (TypeError, ValueError):
+                    continue
+
         transfer_headers = header_columns(transfer_sheet)
         required_transfer_headers = (
             "Pmum ID", "Kalem ID", "Bedel Tipi", "Tuketim", "Birim Fiyat", "Tutar", "Aciklama", "Makbuz No"
@@ -7421,19 +7819,23 @@ def build_fee_difference_transfer_workbook(
                 meter_id = None
 
             for difference_column, fee_type, item_id, is_reactive in resolved_fee_specs:
-                raw_difference = resolve_cell(comparison_sheet, row_index, difference_column)
+                is_distribution = difference_column == resolved_fee_specs[0][0]
+                active_override = is_distribution and etso in active_distribution_by_etso
+                raw_difference = (active_distribution_by_etso[etso] if active_override
+                                  else resolve_cell(comparison_sheet, row_index, difference_column))
                 if raw_difference is None or (
                     isinstance(raw_difference, str)
                     and raw_difference.strip() in {"", "-", "–", "—"}
                 ):
                     stats["skipped_unresolved_differences"] += 1
                     continue
-                amount = round(safe_float(raw_difference), 2)
+                numeric_difference = safe_float(raw_difference)
+                amount = round(numeric_difference, 2)
                 if is_reactive:
                     if amount == 0:
                         stats["skipped_zero_reactive_differences"] += 1
                         continue
-                elif abs(amount) <= 10:
+                elif abs(numeric_difference if active_override else amount) <= 10:
                     stats["skipped_small_differences"] += 1
                     continue
                 if meter_id is None:
@@ -7557,6 +7959,8 @@ def run_analysis_pipeline(
     eno_file_path: str | None = None,
     reconciliation_consumption_file: str | None = None,
     distribution_only_mode: bool = False,
+    invoice_aoptf_file: str | None = None,
+    reconciliation_aoptf_file: str | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any], bytes, list[str], list[dict[str, Any]]]:
     """Doğrulanmış çekirdeği çalıştır ve maskesiz Excel'i bellekte oluştur."""
     if not root_folder and invoice_file:
@@ -7580,6 +7984,8 @@ def run_analysis_pipeline(
             mapping_path=mapping_path,
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
+            invoice_aoptf_file=invoice_aoptf_file,
+            reconciliation_aoptf_file=reconciliation_aoptf_file,
         )
         if invoice_file_count != 1 or not invoice_sources:
             if not invoice_file_errors:
@@ -7726,6 +8132,8 @@ def run_analysis_pipeline(
             mapping_path=mapping_path,
             system_usage_file=system_usage_file,
             reconciliation_consumption_file=reconciliation_consumption_file,
+            invoice_aoptf_file=invoice_aoptf_file,
+            reconciliation_aoptf_file=reconciliation_aoptf_file,
         )
         if invoice_file and (invoice_file_count != 1 or not invoice_sources) and not invoice_file_errors:
             invoice_file_errors.append(
@@ -7909,8 +8317,8 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
         None,
     )
     detail_energy_column = detail_headers.get(
-        _normalize_tariff_lookup_key("Aktif Enerji Tüketim (kWh)")
-    )
+        _normalize_tariff_lookup_key('Toplam Aktif Enerji Tüketim (kWh)')
+    ) or detail_headers.get(_normalize_tariff_lookup_key('Aktif Enerji Tüketim (kWh)'))
     if detail_company_column is None or detail_energy_column is None:
         return False
 
@@ -8057,8 +8465,8 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     difference_header_fill = PatternFill(fill_type="solid", fgColor="BF9000")
     body_border = Border(bottom=Side(style="thin", color="D9E1F2"))
     alternate_fill = PatternFill(fill_type="solid", fgColor="F3F6FA")
-    difference_fill = PatternFill(fill_type="solid", fgColor="FCE4D6")
-    difference_font = Font(color="9C0006")
+    difference_fill = PatternFill(fill_type="solid", fgColor="FBEFEC")
+    difference_font = Font(color="884C45")
     distribution_header_fill = PatternFill(fill_type="solid", fgColor="305496")
     for column in range(1, 26):
         cell = summary_sheet.cell(1, column)
@@ -8190,6 +8598,25 @@ def add_summary_worksheet(output_bytes: bytes, records: list[dict[str, Any]]) ->
         summary_sheet.column_dimensions[summary_sheet.cell(1, column_index).column_letter].width = 19
 
     beautify_output_worksheets(workbook)
+    style_summary_worksheet(summary_sheet)
+    style_like_comparison(detail_sheet)
+    # Keep the distribution detail visually distinct from comparison sheets.
+    from copy import copy
+
+    detail_header_fill = PatternFill(fill_type="solid", fgColor="1746A2")
+    for cell in detail_sheet[1]:
+        cell.fill = detail_header_fill
+        font = copy(cell.font)
+        font.color = "FFFFFF"
+        cell.font = font
+
+    energy_t0_column = source_columns.get("Aktif Enerji T0")
+    if energy_t0_column is not None:
+        for row in detail_sheet.iter_rows(min_row=2, min_col=energy_t0_column, max_col=energy_t0_column):
+            cell = row[0]
+            alignment = copy(cell.alignment)
+            alignment.horizontal = "right"
+            cell.alignment = alignment
     workbook.calculation.fullCalcOnLoad = True
     workbook.calculation.forceFullCalc = True
     workbook.calculation.calcMode = "auto"
@@ -8516,6 +8943,8 @@ def render_browser_sidebar_inputs() -> tuple[str, str, str]:
     )
     render_reconciliation_consumption_file_picker()
     render_ges_production_file_picker()
+    render_invoice_aoptf_file_picker()
+    render_reconciliation_aoptf_file_picker()
     return root_folder, invoice_file, selected_eno_file
 
 
@@ -8592,6 +9021,8 @@ def render_native_sidebar_inputs() -> tuple[str, str, str]:
         )
     render_reconciliation_consumption_file_picker()
     render_ges_production_file_picker()
+    render_invoice_aoptf_file_picker()
+    render_reconciliation_aoptf_file_picker()
 
     if select_eno:
         new_eno_file = select_excel_file_via_dialog(
@@ -8675,6 +9106,8 @@ def render_ges_production_file_picker() -> None:
             st.warning("Seçilen GES Üretimi dosyası bulunamadı; dosyayı yeniden seçin.")
 
 def render_sidebar() -> tuple[str, str, str | None, bool]:
+    if st.session_state.pop("_collapse_data_sources_pending", False):
+        st.session_state["data_sources_expanded"] = False
     logo_path = BASE_DIR / "CK_Enerji_-_Yatay_Cropped.png"
     if not logo_path.exists():
         logo_path = BASE_DIR / "CK_Enerji_-_Yatay.png"
@@ -8691,6 +9124,8 @@ def render_sidebar() -> tuple[str, str, str | None, bool]:
     with st.sidebar.expander(
         "\U0001F4C1 Veri Kaynaklar\u0131",
         expanded=not bool(st.session_state.get("processing_done")),
+        key="data_sources_expanded",
+        on_change="rerun",
     ):
         if uses_browser_file_inputs():
             root_folder, invoice_file, selected_eno_file = render_browser_sidebar_inputs()
@@ -8855,6 +9290,51 @@ def render_system_usage_file_picker() -> None:
             "Sistem Kullanım Bedelleri dosyası bulunamadı. Butona basıp geçerli dosyayı seçin.",
             icon="⚠️",
         )
+
+
+def render_reconciliation_aoptf_file_picker() -> None:
+    selected_key = "selected_reconciliation_aoptf_file"
+    if uses_browser_file_inputs():
+        render_browser_excel_picker("Uzlaştırma AOPTF", category="reconciliation_aoptf", selected_key=selected_key, container=st, file_types=["xlsx", "xlsm"])
+        return
+    selected_file = st.session_state.get(selected_key, "")
+    button, status = st.columns([9, 1], gap="small", vertical_alignment="center")
+    with button:
+        select_file = st.button("📄 Uzlaştırma AOPTF", key="select_reconciliation_aoptf_file_selected" if selected_file else "select_reconciliation_aoptf_file", width="stretch")
+    with status:
+        render_upload_clear_button(status, key="clear_upload_reconciliation_aoptf", selected=bool(selected_file), selected_key=selected_key)
+    if select_file:
+        new_file = select_excel_file_via_dialog("Uzlaştırma AOPTF Excel dosyasını seçin", initial_path=selected_file)
+        if new_file:
+            st.session_state[selected_key] = new_file
+            clear_analysis_state()
+            st.rerun()
+    if selected_file and not os.path.isfile(selected_file):
+        st.warning("Seçilen Uzlaştırma AOPTF dosyası bulunamadı.")
+
+
+def render_invoice_aoptf_file_picker() -> None:
+    selected_key = "selected_invoice_aoptf_file"
+    if uses_browser_file_inputs():
+        render_browser_excel_picker(
+            "Fatura AOPTF", category="invoice_aoptf", selected_key=selected_key,
+            container=st, file_types=["xlsx", "xlsm"],
+        )
+        return
+    selected_file = st.session_state.get(selected_key, "")
+    button, status = st.columns([9, 1], gap="small", vertical_alignment="center")
+    with button:
+        select_file = st.button("📄 Fatura AOPTF", key="select_invoice_aoptf_file_selected" if selected_file else "select_invoice_aoptf_file", width="stretch")
+    with status:
+        render_upload_clear_button(status, key="clear_upload_invoice_aoptf", selected=bool(selected_file), selected_key=selected_key)
+    if select_file:
+        new_file = select_excel_file_via_dialog("Fatura AOPTF Excel dosyasını seçin", initial_path=selected_file)
+        if new_file:
+            st.session_state[selected_key] = new_file
+            clear_analysis_state()
+            st.rerun()
+    if selected_file and not os.path.isfile(selected_file):
+        st.warning("Seçilen Fatura AOPTF dosyası bulunamadı.")
 
 
 def render_reconciliation_consumption_file_picker() -> None:
@@ -9088,6 +9568,10 @@ def render_analysis_panel(
     valid_mapping = bool(mapping_path and os.path.isfile(mapping_path))
     distribution_only_mode = bool(valid_root and not invoice_file)
     selected_eno_file = str(st.session_state.get("selected_eno_file", "")).strip()
+    selected_invoice_aoptf_file = str(st.session_state.get("selected_invoice_aoptf_file", "")).strip()
+    valid_invoice_aoptf_file = not selected_invoice_aoptf_file or os.path.isfile(selected_invoice_aoptf_file)
+    selected_reconciliation_aoptf_file = str(st.session_state.get("selected_reconciliation_aoptf_file", "")).strip()
+    valid_reconciliation_aoptf_file = not selected_reconciliation_aoptf_file or os.path.isfile(selected_reconciliation_aoptf_file)
     valid_eno_file = not selected_eno_file or os.path.isfile(selected_eno_file)
     selected_reconciliation_consumption_file = str(
         "" if distribution_only_mode
@@ -9106,13 +9590,17 @@ def render_analysis_panel(
         st.error(f"{INVOICE_UPLOAD_LABEL} i\u00e7in se\u00e7ilen Excel dosyas\u0131 bulunamad\u0131.")
     if selected_eno_file and not valid_eno_file:
         st.error("Seçilen Kesin Liste Excel dosyası bulunamadı; dosyayı yeniden seçin.")
+    if not valid_invoice_aoptf_file:
+        st.error("Seçilen Fatura AOPTF dosyası bulunamadı; dosyayı yeniden seçin.")
+    if not valid_reconciliation_aoptf_file:
+        st.error("Seçilen Uzlaştırma AOPTF dosyası bulunamadı; dosyayı yeniden seçin.")
     if not valid_mapping:
         st.error("Seçilen klasörde uygun SKF mapping dosyası bulunamadı.")
 
     current_signature = (
         os.path.normcase(os.path.abspath(root_folder)) if valid_root else "",
         os.path.normcase(os.path.abspath(invoice_file)) if invoice_file and valid_invoice_file else "",
-        os.path.normcase(os.path.abspath(mapping_path)) if valid_mapping and mapping_path else "",
+        _report_file_signature(mapping_path) if valid_mapping and mapping_path else "",
         os.path.normcase(os.path.abspath(st.session_state.get("selected_system_usage_file", "")))
         if st.session_state.get("selected_system_usage_file")
         and not distribution_only_mode
@@ -9122,6 +9610,8 @@ def render_analysis_panel(
         if selected_reconciliation_consumption_file
         else "",
         os.path.normcase(os.path.abspath(selected_eno_file)) if selected_eno_file else "",
+        _report_file_signature(selected_invoice_aoptf_file),
+        _report_file_signature(selected_reconciliation_aoptf_file),
         distribution_only_mode,
         invoice_only_mode,
     )
@@ -9136,6 +9626,8 @@ def render_analysis_panel(
         and mapping_path
         and (valid_invoice_file or distribution_only_mode)
         and (valid_eno_file or invoice_only_mode)
+        and valid_invoice_aoptf_file
+        and valid_reconciliation_aoptf_file
         and (valid_root or invoice_only_mode)
     ):
         clear_analysis_state()
@@ -9174,6 +9666,8 @@ def render_analysis_panel(
                         else selected_reconciliation_consumption_file or None
                     ),
                     distribution_only_mode=distribution_only_mode,
+                    invoice_aoptf_file=selected_invoice_aoptf_file or None,
+                    reconciliation_aoptf_file=selected_reconciliation_aoptf_file or None,
                 )
             st.session_state["extracted_df"] = raw_df
             st.session_state["stats"] = stats
@@ -9199,6 +9693,7 @@ def render_analysis_panel(
             st.session_state["processing_logs"] = logs
             st.session_state["analysis_signature"] = current_signature
             st.session_state["processing_done"] = True
+            st.session_state["_collapse_data_sources_pending"] = True
             progress_bar.empty()
             status_placeholder.empty()
         except Exception:
