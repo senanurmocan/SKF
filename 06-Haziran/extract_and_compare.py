@@ -1320,7 +1320,7 @@ def resolve_column_indices(headers, region_mapping, sample_rows=None):
     force_fixed_fields = set(region_mapping.get('rules', {}).get('force_fixed_fields', []))
     cambibel_category_index = -1
 
-    # Çamlıbel kaynaklarında "Tarife" başlığı birden fazla sütunda bulunabiliyor.
+    # Çamlıbel kaynaklarında "Tarife" ve "Tarife2" başlıkları bulunabiliyor.
     # Harfe göre sabitlemek yerine, Tarife/AG-OG/Terim düzeltme tablolarında
     # tanımlı değerleri en yüksek oranda taşıyan başlığı seç.
     if (
@@ -1330,7 +1330,7 @@ def resolve_column_indices(headers, region_mapping, sample_rows=None):
     ):
         category_candidates = [
             index for index, header in enumerate(headers)
-            if normalized_headers[index] == normalize_header('Tarife')
+            if normalized_headers[index] in {normalize_header('Tarife'), normalize_header('Tarife2')}
         ]
         source_values = region_mapping['category_source_values']
         expected_outputs = ('Tarife Grubu', 'AG OG', 'TERİM')
