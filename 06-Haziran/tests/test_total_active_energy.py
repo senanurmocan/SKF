@@ -140,3 +140,29 @@ def test_comparison_uses_distribution_total_and_yellow_difference_header(is_regi
     assert sheet.column_dimensions[tariff_letter].hidden is (not is_region_summary)
     difference = sheet.cell(1, columns['Dağıtım - Bizim Kestiğimiz Aktif Tüketim Farkı (kWh)'])
     assert difference.fill.fgColor.rgb[-6:] == 'FFD966'
+
+
+@pytest.mark.parametrize("is_region_summary", [False, True])
+def test_summary_transformer_loss_only_compares_regional_data(tmp_path, is_region_summary):
+    from app import add_summary_worksheet, add_invoice_distribution_comparison_worksheet, add_our_invoice_summary_columns
+    company = "Da\u011f\u0131t\u0131m B\u00f6lgesi"
+    loss = "Trafo Kayb\u0131"
+    energy = "Aktif Enerji T\u00fcketim (kWh)"
+    records = [{company: "A", "ETSO Kodu": "123", "M\u00fc\u015fteri": "Firma", loss: 10, energy: 110}]
+    path = tmp_path / "report.xlsx"
+    save_to_excel(records, str(path))
+    book = openpyxl.load_workbook(io.BytesIO(add_summary_worksheet(path.read_bytes(), records)))
+    invoice = book.create_sheet("Fatura")
+    invoice.append(["Da\u011f\u0131t\u0131m \u015eirketi", "ETSO", "M\u00fc\u015fteri", "Tarife Grubu", "Terim Tipi", "Ba\u011flant\u0131 Tipi", energy, "Da\u011f\u0131t\u0131m Bedeli (TL)", "G\u00fc\u00e7 Bedeli (TL)", "G\u00fc\u00e7 A\u015f\u0131m Bedeli (TL)", "Reaktif Bedel (TL)", "Durum", loss + " Kwh"])
+    invoice.append(["A", "123", "Firma", "Ticarethane", "Tek Terim", "AG", 100, 0, 0, 0, 0, "kesin", 7])
+    result = add_invoice_distribution_comparison_worksheet(book, ["Fatura"], region_summary_sheet_names={"Fatura"} if is_region_summary else set())
+    comparison = book[result["reconciliation_sheet_name"]]
+    columns = {cell.value: cell.column for cell in comparison[1]}
+    assert comparison.cell(2, columns[loss + " Kwh"]).value == (7 if is_region_summary else "-")
+    assert add_our_invoice_summary_columns(book, comparison.title)
+    summary = book["\u00d6zet"]
+    headers = {cell.value: cell.column for cell in summary[1]}
+    assert "Aktif Enerji T0" not in headers
+    assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m"]).value.startswith("=SUMIF(")
+    assert "COUNTIFS" in summary.cell(2, headers[loss + " | Bizim Kesti\u011fimiz"]).value
+    assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m - Bizim Kesti\u011fimiz Fark"]).value.startswith("=IF(")

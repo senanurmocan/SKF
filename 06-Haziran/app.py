@@ -2829,6 +2829,7 @@ def add_region_invoice_summary_worksheet(
                 return matching_columns[0]
         return None
 
+    transformer_loss_column = optional_source_column("Trafo Kaybı Kwh")
     parent_id_column = optional_source_column("Parent ID") if include_kamureak else None
     correction_column = optional_source_column("D\u00fczeltme Tutar\u0131") if include_kamureak else None
     company_column = optional_source_column("Da\u011f\u0131t\u0131m B\u00f6lgesi", "Da\u011f\u0131t\u0131m \u015eirketi")
@@ -2928,6 +2929,11 @@ def add_region_invoice_summary_worksheet(
             if value is not None and str(value).strip() and not aggregate["values"].get("company"):
                 aggregate["values"]["company"] = value
 
+        if transformer_loss_column is not None:
+            value = source_worksheet.cell(row_index, transformer_loss_column).value
+            if value is not None and str(value).strip():
+                aggregate["sums"]["transformer_loss"] = aggregate["sums"].get("transformer_loss", 0.0) + safe_float(value)
+                aggregate["sum_counts"]["transformer_loss"] = aggregate["sum_counts"].get("transformer_loss", 0) + 1
         for field in maximum_fields:
             value = source_worksheet.cell(row_index, source_columns[field_names[field]]).value
             if value is None or not str(value).strip():
@@ -2968,6 +2974,8 @@ def add_region_invoice_summary_worksheet(
         "Fiyat Fark\u0131 (TL)", "KDV", "KDV Matrah\u0131 (TL)", "Toplam (TL)",
         "Kurulu G\u00fc\u00e7 (kW)",
     ]
+    if transformer_loss_column is not None:
+        output_headers.append("Trafo Kaybı Kwh")
     for column, value in enumerate(output_headers, start=1):
         cell = worksheet.cell(1, column, value)
         cell.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
@@ -3025,14 +3033,16 @@ def add_region_invoice_summary_worksheet(
             aggregate["sums"].get("total") if aggregate["sum_counts"].get("total") else None
         ))
         worksheet.cell(row_index, 19, compact_number(aggregate["maxima"].get("installed_power")))
-        for column in range(1, 20):
+        if transformer_loss_column is not None:
+            worksheet.cell(row_index, 20, compact_number(aggregate["sums"].get("transformer_loss")))
+        for column in range(1, len(output_headers) + 1):
             worksheet.cell(row_index, column).alignment = Alignment(vertical="center")
-        for column in range(7, 20):
+        for column in range(7, len(output_headers) + 1):
             worksheet.cell(row_index, column).number_format = '#,##0.00;[Red]-#,##0.00;0.00'
 
     last_row = len(aggregates) + 1
     worksheet.freeze_panes = "A2"
-    worksheet.auto_filter.ref = f"A1:S{last_row}"
+    worksheet.auto_filter.ref = f"A1:{get_column_letter(len(output_headers))}{last_row}"
     worksheet.sheet_view.showGridLines = True
     worksheet.row_dimensions[1].height = 34
     widths = [22, 23, 42, 27, 17, 17, 23, 24, 24, 23, 20, 24, 20, 20, 20, 15, 22, 20, 20]
@@ -6666,6 +6676,7 @@ def add_invoice_distribution_comparison_worksheet(
         "power_fee": ("Güç Bedeli(TL)", "Güç Bedeli (TL)"),
         "power_overrun_fee": ("Güç Aşım Bedeli (TL)",),
         "reactive_fee": ("Reaktif Bedel (TL)",),
+        "transformer_loss": ("Trafo Kaybı Kwh",),
     }
 
     detail_optional = {"abone", "power", "tariff"}
@@ -6716,7 +6727,7 @@ def add_invoice_distribution_comparison_worksheet(
         status_column = invoice_column_map.get("status")
         if status_column is None and not is_region_summary_sheet:
             invoice_status_complete = False
-        invoice_optional = {"abone", "power", "status"}
+        invoice_optional = {"abone", "power", "status", "transformer_loss"}
         missing = [
             key for key, column in invoice_column_map.items()
             if column is None and key not in invoice_optional
@@ -6869,6 +6880,10 @@ def add_invoice_distribution_comparison_worksheet(
         distribution_tariff_column = value_columns["tariff"][1]
         if distribution_tariff_column is not None:
             worksheet.column_dimensions[get_column_letter(distribution_tariff_column)].hidden = True
+    transformer_loss_output_column = len(headers) + 1
+    headers.append("Trafo Kaybı Kwh")
+    header_roles.append("ours")
+    numeric_columns.add(transformer_loss_output_column)
     headers.append("Durum")
     header_roles.append("ours")
     status_output_column = len(headers)
@@ -6997,6 +7012,10 @@ def add_invoice_distribution_comparison_worksheet(
             worksheet.cell(output_row, 1, "Bilinmeyen Dağıtım Şirketi")
         write_source_value(worksheet.cell(output_row, 2), invoice_sheet, invoice_row, invoice_columns["etso"])
         write_source_value(worksheet.cell(output_row, 3), invoice_sheet, invoice_row, invoice_columns["customer"])
+        if is_region_summary_input and invoice_columns.get("transformer_loss") is not None:
+            value = invoice_sheet.cell(invoice_row, invoice_columns["transformer_loss"]).value
+            if value is not None and str(value).strip():
+                worksheet.cell(output_row, transformer_loss_output_column, value)
         if invoice_columns.get("status") is not None:
             write_source_value(worksheet.cell(output_row, status_output_column), invoice_sheet, invoice_row, invoice_columns["status"])
         else:
@@ -8347,10 +8366,22 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     ]
     metric_headers = ["Aktif Enerji Tüketim (kWh)", *financial_metric_headers]
     summary_last_row = summary_sheet.max_row
+    consumption_headers = ("Trafo Kaybı",)
+    summary_source_columns = {
+        str(cell.value).strip(): cell.column for cell in summary_sheet[1] if cell.value is not None
+    }
+    consumption_formulas = {
+        row_index: [
+            summary_sheet.cell(row_index, summary_source_columns[header]).value
+            if header in summary_source_columns else None
+            for header in consumption_headers
+        ]
+        for row_index in range(2, summary_last_row + 1)
+    }
     distribution_formulas = {
         row_index: [
             summary_sheet.cell(row_index, column).value
-            for column in range(2, 2 + len(financial_metric_headers))
+            for column in (summary_source_columns[header] for header in financial_metric_headers)
         ]
         for row_index in range(2, summary_last_row + 1)
     }
@@ -8367,12 +8398,26 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
             f"{metric_header} | Dağıtım - Bizim Kestiğimiz Fark",
         )
 
+    for offset, header in enumerate(consumption_headers, start=26):
+        summary_sheet.cell(1, offset, f"{header} | Dağıtım")
+        summary_sheet.cell(1, offset + 1, f"{header} | Bizim Kestiğimiz")
+        summary_sheet.cell(1, offset + 2, f"{header} | Dağıtım - Bizim Kestiğimiz Fark")
+        for row_index in range(2, summary_last_row + 1):
+            summary_sheet.cell(row_index, offset, consumption_formulas[row_index][offset - 26])
+
     comparison_sheet_ref = "'" + comparison_sheet.title.replace("'", "''") + "'"
     last_comparison_row = max(comparison_sheet.max_row, 2)
     company_letter = get_column_letter(company_column)
     company_range = (
         f"{comparison_sheet_ref}!${company_letter}$2:${company_letter}${last_comparison_row}"
     )
+    loss_column = comparison_headers.get(_normalize_tariff_lookup_key("Trafo Kaybı Kwh"))
+    if loss_column is not None:
+        loss_letter = get_column_letter(loss_column)
+        loss_range = f"{comparison_sheet_ref}!${loss_letter}$2:${loss_letter}${last_comparison_row}"
+        for row_index in range(2, summary_last_row + 1):
+            summary_sheet.cell(row_index, 27, f'=IF(COUNTIFS({company_range},$A{row_index},{loss_range},">=-1E+307",{loss_range},"<=1E+307")=0,"",SUMIF({company_range},$A{row_index},{loss_range}))')
+            summary_sheet.cell(row_index, 28, f'=IF(AA{row_index}="","",Z{row_index}-AA{row_index})')
     detail_sheet_ref = "'" + detail_sheet.title.replace("'", "''") + "'"
     last_detail_row = max(detail_sheet.max_row, 2)
     detail_company_letter = get_column_letter(detail_company_column)
@@ -8455,7 +8500,7 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
                 f"={get_column_letter(distribution_column)}{row_index}-"
                 f"{get_column_letter(own_column)}{row_index}",
             )
-        for column in range(2, 26):
+        for column in range(2, 29):
             cell = summary_sheet.cell(row_index, column)
             cell.number_format = number_format
             cell.alignment = Alignment(horizontal="right", vertical="center")
@@ -8468,7 +8513,7 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
     difference_fill = PatternFill(fill_type="solid", fgColor="FBEFEC")
     difference_font = Font(color="884C45")
     distribution_header_fill = PatternFill(fill_type="solid", fgColor="305496")
-    for column in range(1, 26):
+    for column in range(1, 29):
         cell = summary_sheet.cell(1, column)
         cell.font = header_font
         if column == 1 or column % 3 == 2:
@@ -8480,21 +8525,21 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     for row_index in range(2, summary_sheet.max_row + 1):
         summary_sheet.row_dimensions[row_index].height = 22
-        for column in range(1, 26):
+        for column in range(1, 29):
             cell = summary_sheet.cell(row_index, column)
             cell.border = body_border
             if row_index % 2 == 0:
                 cell.fill = alternate_fill
 
     summary_sheet.freeze_panes = "B2"
-    summary_sheet.auto_filter.ref = f"A1:Y{summary_sheet.max_row}"
+    summary_sheet.auto_filter.ref = f"A1:AB{summary_sheet.max_row}"
     summary_sheet.sheet_view.showGridLines = False
     summary_sheet.sheet_view.zoomScale = 85
     summary_sheet.row_dimensions[1].height = 54
     summary_sheet.column_dimensions["A"].width = 30
-    for column in range(2, 26):
+    for column in range(2, 29):
         summary_sheet.column_dimensions[get_column_letter(column)].width = 24
-    for column in range(2, 26):
+    for column in range(2, 29):
         if column % 3 == 1 and summary_sheet.max_row >= 2:
             summary_sheet.conditional_formatting.add(
                 f"{get_column_letter(column)}2:{get_column_letter(column)}{summary_sheet.max_row}",
@@ -8521,6 +8566,8 @@ def add_summary_worksheet(output_bytes: bytes, records: list[dict[str, Any]]) ->
         ("KDV Matrahı (TL)", "KDV Matrahı (TL)"),
         ("KDV (TL)", "KDV"),
         ("Toplam (TL)", "Toplam (TL)"),
+        ("Trafo Kaybı", "Trafo Kaybı"),
+        ("Toplam Aktif Enerji Tüketim (kWh)", "Toplam Aktif Enerji Tüketim (kWh)"),
     ]
     company_first_rows: dict[str, tuple[int, bool]] = {}
     for row_index, record in enumerate(records, start=2):
@@ -8589,12 +8636,12 @@ def add_summary_worksheet(output_bytes: bytes, records: list[dict[str, Any]]) ->
                 cell.fill = alternate_fill
 
     summary_sheet.freeze_panes = "B2"
-    summary_sheet.auto_filter.ref = f"A1:H{summary_sheet.max_row}"
+    summary_sheet.auto_filter.ref = f"A1:J{summary_sheet.max_row}"
     summary_sheet.sheet_view.showGridLines = False
     summary_sheet.sheet_view.zoomScale = 85
     summary_sheet.row_dimensions[1].height = 42
     summary_sheet.column_dimensions["A"].width = 30
-    for column_index in range(2, 9):
+    for column_index in range(2, 11):
         summary_sheet.column_dimensions[summary_sheet.cell(1, column_index).column_letter].width = 19
 
     beautify_output_worksheets(workbook)
