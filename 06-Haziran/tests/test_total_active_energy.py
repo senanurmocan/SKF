@@ -162,6 +162,22 @@ def test_summary_transformer_loss_only_compares_regional_data(tmp_path, is_regio
     assert add_our_invoice_summary_columns(book, comparison.title)
     summary = book["\u00d6zet"]
     headers = {cell.value: cell.column for cell in summary[1]}
+    detail = book['Dağıtımın Kestiği']
+    detail_headers = {cell.value: cell.column_letter for cell in detail[1]}
+    for metric, source in [
+        ('Aktif Enerji Tüketim (kWh)', 'Toplam Aktif Enerji Tüketim (kWh)'),
+        ('Dağıtım Bedeli (TL)', 'Dağıtım Bedeli (TL)'),
+        ('Güç Bedeli (TL)', 'Güç Bedeli (TL)'),
+        ('Güç Aşım Bedeli (TL)', 'Güç Aşım Bedeli (TL)'),
+        ('Reaktif Bedel (TL)', 'Reaktif Bedel (TL)'),
+        ('KDV Matrahı (TL)', 'KDV Matrahı (TL)'),
+        ('KDV (TL)', 'KDV'),
+        ('Toplam (TL)', 'Toplam (TL)'),
+        ('Trafo Kaybı', 'Trafo Kaybı'),
+    ]:
+        formula = summary.cell(2, headers[metric + ' | Dağıtım']).value
+        assert 'SUMIF(' in formula
+        assert f"'Dağıtımın Kestiği'!${detail_headers[source]}$2:" in formula
     assert "Aktif Enerji T0" not in headers
     assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m"]).value.startswith("=SUMIF(")
     assert "COUNTIFS" in summary.cell(2, headers[loss + " | Bizim Kesti\u011fimiz"]).value

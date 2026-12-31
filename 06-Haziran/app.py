@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-APP_VERSION = "v1.3.14"
+APP_VERSION = "v1.3.15"
 SYSTEM_USAGE_FILE_DEFAULT = BASE_DIR / "_PortalAdmin_Uploads_Content_FastAccess_0bd2da5220923.xlsx"
 SYSTEM_USAGE_FILE_PREFERENCE = BASE_DIR / "config" / "system_usage_file.json"
 LOCAL_PACKAGE_DOWNLOAD_URL = (
@@ -8477,19 +8477,6 @@ def add_our_invoice_summary_columns(report_workbook: Any, comparison_sheet_name:
             total_column,
             f"={fee_references}+{get_column_letter(vat_column)}{row_index}",
         )
-        # Rebuild the distribution total against the paired layout's distribution columns.
-        distribution_fee_columns = (5, 8, 11, 14)
-        distribution_vat_column = 2 + vat_column_metric_index * 3
-        distribution_total_column = 2 + total_metric_index * 3
-        summary_sheet.cell(
-            row_index,
-            distribution_total_column,
-            "=" + "+".join(
-                f"{get_column_letter(column)}{row_index}"
-                for column in (*distribution_fee_columns, distribution_vat_column)
-            ),
-        )
-
         for metric_index in range(len(metric_headers)):
             distribution_column = 2 + metric_index * 3
             own_column = distribution_column + 1
@@ -8622,9 +8609,7 @@ def add_summary_worksheet(output_bytes: bytes, records: list[dict[str, Any]]) ->
             sum_range = f"{detail_name}!${source_letter}$2:${source_letter}${last_detail_row}"
             sum_formula = f"SUMIF({company_range},$A{row_index},{sum_range})"
             cell = summary_sheet.cell(row_index, column_index)
-            if source_field == "Toplam (TL)":
-                cell.value = f"=B{row_index}+C{row_index}+D{row_index}+E{row_index}+G{row_index}"
-            elif is_unknown_company:
+            if is_unknown_company:
                 cell.value = f'=SUMIF({company_range},"",{sum_range})+SUMIF({company_range},"nan",{sum_range})'
             else:
                 cell.value = f"={sum_formula}"
