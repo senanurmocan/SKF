@@ -152,6 +152,9 @@ def test_summary_transformer_loss_only_compares_regional_data(tmp_path, is_regio
     path = tmp_path / "report.xlsx"
     save_to_excel(records, str(path))
     book = openpyxl.load_workbook(io.BytesIO(add_summary_worksheet(path.read_bytes(), records)))
+    detail = book["Da\u011f\u0131t\u0131m\u0131n Kesti\u011fi"]
+    detail_columns = {cell.value: cell.column for cell in detail[1]}
+    detail.cell(2, detail_columns["ETSO Kodu"], "123")
     invoice = book.create_sheet("Fatura")
     invoice.append(["Da\u011f\u0131t\u0131m \u015eirketi", "ETSO", "M\u00fc\u015fteri", "Tarife Grubu", "Terim Tipi", "Ba\u011flant\u0131 Tipi", energy, "Da\u011f\u0131t\u0131m Bedeli (TL)", "G\u00fc\u00e7 Bedeli (TL)", "G\u00fc\u00e7 A\u015f\u0131m Bedeli (TL)", "Reaktif Bedel (TL)", "Durum", loss + " Kwh"])
     invoice.append(["A", "123", "Firma", "Ticarethane", "Tek Terim", "AG", 100, 0, 0, 0, 0, "kesin", 7])
@@ -173,12 +176,15 @@ def test_summary_transformer_loss_only_compares_regional_data(tmp_path, is_regio
         ('KDV Matrahı (TL)', 'KDV Matrahı (TL)'),
         ('KDV (TL)', 'KDV'),
         ('Toplam (TL)', 'Toplam (TL)'),
-        ('Trafo Kaybı', 'Trafo Kaybı'),
-    ]:
+    ] + ([(loss, loss)] if is_region_summary else []):
         formula = summary.cell(2, headers[metric + ' | Dağıtım']).value
         assert 'SUMIF(' in formula
         assert f"'Dağıtımın Kestiği'!${detail_headers[source]}$2:" in formula
     assert "Aktif Enerji T0" not in headers
-    assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m"]).value.startswith("=SUMIF(")
-    assert "COUNTIFS" in summary.cell(2, headers[loss + " | Bizim Kesti\u011fimiz"]).value
-    assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m - Bizim Kesti\u011fimiz Fark"]).value.startswith("=IF(")
+    if is_region_summary:
+        assert headers[loss + " | Da\u011f\u0131t\u0131m"] == 5
+        assert comparison.cell(2, columns[loss + " Kwh Da\u011f\u0131t\u0131m"]).value == 10
+        assert "COUNTIFS" in summary.cell(2, headers[loss + " | Bizim Kesti\u011fimiz"]).value
+        assert summary.cell(2, headers[loss + " | Da\u011f\u0131t\u0131m - Bizim Kesti\u011fimiz Fark"]).value.startswith("=IF(")
+    else:
+        assert loss + " | Da\u011f\u0131t\u0131m" not in headers
